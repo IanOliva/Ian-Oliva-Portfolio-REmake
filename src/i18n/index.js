@@ -16,3 +16,10 @@ export const translate = (language, key) =>
   lookup(dictionaries[language], key) ??
   lookup(dictionaries[DEFAULT_LANGUAGE], key) ??
   key;
+
+// Para textos que viven junto a sus datos (por ejemplo en data/projects.js).
+// Acepta un texto simple (igual en todos los idiomas) o un objeto { es, en }.
+export const localize = (language, value) =>
+  typeof value === "string"
+    ? value
+    : (value?.[language] ?? value?.[DEFAULT_LANGUAGE] ?? "");

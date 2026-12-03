@@ -52,6 +52,13 @@ export default {
       cvCta: "View CV",
       technologies: "Technologies",
     },
+     projects: {
+      title: "Featured Projects",
+      intro: "Here are some of my featured projects:",
+      viewProject: "View project",
+      previous: "Previous project",
+      next: "Next project",
+    },
   },
    
 };

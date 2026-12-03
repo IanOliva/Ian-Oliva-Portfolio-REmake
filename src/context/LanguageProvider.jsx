@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LanguageContext } from "./LanguageContext";
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, translate } from "@/i18n";
+import {
+  DEFAULT_LANGUAGE,
+  SUPPORTED_LANGUAGES,
+  localize as localizeText,
+  translate,
+} from "@/i18n";
 
 const STORAGE_KEY = "portfolio-language";
 
@@ -32,9 +37,20 @@ export const LanguageProvider = ({ children }) => {
 
   const t = useCallback((key) => translate(language, key), [language]);
 
+  const localize = useCallback(
+    (value) => localizeText(language, value),
+    [language],
+  );
+
   const value = useMemo(
-    () => ({ language, setLanguage, t, languages: SUPPORTED_LANGUAGES }),
-    [language, t],
+    () => ({
+      language,
+      setLanguage,
+      t,
+      localize,
+      languages: SUPPORTED_LANGUAGES,
+    }),
+    [language, t, localize],
   );
 
   return (

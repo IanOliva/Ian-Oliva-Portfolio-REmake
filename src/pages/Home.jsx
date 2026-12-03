@@ -60,7 +60,7 @@ const Home = () => {
           <GrainBackground />
 
           {/* Navbar */}
-          <Navbar />
+          <RoomNavbar />
           {/* Hero section */}
           <main className="md:ml-64 p-5">
             <HeroSection />
