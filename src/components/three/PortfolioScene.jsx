@@ -8,6 +8,7 @@ import TargetCursor from "@/components/misc/TargetCursor";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import LoadingScreen from "../ui/LoadingScreen";
 import SectionModal from "../ui/SectionModal";
+import ExplorationProgress from "../ui/ExplorationProgress";
 
 const PortfolioScene = () => {
   return (
@@ -40,6 +41,7 @@ const PortfolioScene = () => {
       <RoomNavbar />
       <LanguageSelector />
       <InteractionPrompt />
+      <ExplorationProgress />
       <SectionModal />
     </div>
       <TargetCursor spinDuration={10} hideDefaultCursor={true} />

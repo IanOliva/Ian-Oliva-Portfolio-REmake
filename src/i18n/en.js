@@ -33,6 +33,9 @@ export default {
     error: "The room could not be loaded. Check your connection and try again.",
     retry: "Reload",
   },
+    exploration: {
+    label: "FILES REVIEWED",
+  },
    // Section content. Curly braces {like this} mark highlighted text.
   content: {
     hero: {

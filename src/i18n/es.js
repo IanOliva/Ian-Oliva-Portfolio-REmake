@@ -34,6 +34,9 @@ export default {
       "No se pudo cargar el entorno. Revisá tu conexión y volvé a intentar.",
     retry: "Recargar",
   },
+    exploration: {
+    label: "ARCHIVOS REVISADOS",
+  },
   // Contenido de cada sección. Las llaves {así} marcan texto resaltado.
   content: {
     hero: {
