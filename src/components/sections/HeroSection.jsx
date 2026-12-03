@@ -1,11 +1,7 @@
 import React from "react";
-import { ChevronDown } from "lucide-react";
 import { Section } from "@/components/Section";
-import ConsoleButton from "@/components/misc/ConsoleButton";
 import HighlightedText from "@/components/misc/HighlightedText";
 import { useLanguage } from "@/context/useLanguage";
-
-import Textra from "react-textra";
 
 const HeroSection = () => {
   const { t } = useLanguage();
@@ -22,27 +18,28 @@ const HeroSection = () => {
         </h1>
         <h2 className="text-4xl md:text-6xl font-resident tracking-wider text-foreground text-glow animate-fade-in text-left flex items-center">
           <div>
-            {t("content.hero.subject")} <span className="text-primary">I</span>
-            AN <span className="text-primary">O</span>LIVA
+            {t("content.hero.subject")} <span className="text-primary">I</span>AN <span className="text-primary">O</span>LIVA
           </div>
-          <h5 className="md:text-4xl">(ID: IO-DEV-05-06)</h5>
+           <h5 className="md:text-4xl">(ID: IO-DEV-05-06)</h5>
         </h2>
+
 
         {/* Párrafo estilo dossier */}
         <p className="max-w-3xl text-left font-mono text-lg md:text-lg text-muted-foreground opacity-0 animate-fade-in-delay-3 ">
-           <HighlightedText text={t("content.hero.dossier")} />
+          <HighlightedText text={t("content.hero.dossier")} />
         </p>
-        <div className="mx-auto">
-          <a href="#about">
-            <ConsoleButton text={t("content.hero.cta")} />
-          </a>
+
+        {/* Guía de exploración: la habitación es la navegación del sitio */}
+        <div className="max-w-3xl border-l-2 border-primary pl-4 text-left font-mono opacity-0 animate-fade-in-delay-3">
+          <p className="text-xs tracking-[0.3em] text-primary">
+            {t("content.hero.objectiveLabel")}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("content.hero.objective")}
+          </p>
         </div>
       </div>
 
-      {/* Scroll Indicator */}
-      <button className="absolute z-10 bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center animate-bounce">
-        <ChevronDown className="h-12 w-12 text-primary drop-shadow-[0_0_10px_var(--color-primary)]" />
-      </button>
     </Section>
   );
 };

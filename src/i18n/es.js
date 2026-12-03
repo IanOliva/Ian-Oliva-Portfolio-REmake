@@ -6,7 +6,7 @@ export default {
     about: "Sobre mí",
     projects: "Proyectos",
     contact: "Contacto",
-    links: "Enlaces", 
+    links: "Enlaces",
   },
   // Texto del aviso al apuntar un objeto. La clave es el id del objeto.
   objects: {
@@ -25,7 +25,7 @@ export default {
     contact: "Contacto",
     links: "Enlaces",
   },
-  prompt: { action: "Clic", keyboardAction: "Enter",},
+  prompt: { action: "Clic", keyboardAction: "Enter" },
   modal: { close: "Cerrar" },
   loading: {
     label: "Cargando el entorno",
@@ -34,16 +34,18 @@ export default {
       "No se pudo cargar el entorno. Revisá tu conexión y volvé a intentar.",
     retry: "Recargar",
   },
-   // Contenido de cada sección. Las llaves {así} marcan texto resaltado.
+  // Contenido de cada sección. Las llaves {así} marcan texto resaltado.
   content: {
     hero: {
       file: "EXPEDIENTE CLASIFICADO",
       subject: "SUJETO",
       dossier:
         "{[}Archivo clasificado{]}: Desarrollador especializado en {desarrollo web}. Estado: {activo}. Misión: crear experiencias digitales intuitivas y eficientes. Visto por última vez en instalaciones de formación avanzadas de {Ingeniería de Software}.",
-      cta: "Proyectos",
+      objectiveLabel: "OBJETIVO",
+      objective:
+        "Explora la habitación. Cada objeto guarda un archivo: apúntalo y haz clic, o usa el menú superior para ir directo.",
     },
-     about: {
+    about: {
       title: "Sobre mi",
       profile:
         "Perfil orientado a [desarrollo web] moderno. Presenta habilidad para convertir ideas en prototipos estables y usables. Mantiene rutina continua de mejora, aprendizaje y refinamiento de procesos.",
@@ -53,14 +55,14 @@ export default {
       cvCta: "Ver CV",
       technologies: "Tecnologías",
     },
-     projects: {
+    projects: {
       title: "Proyectos destacados",
       intro: "Aquí están algunos de mis proyectos destacados:",
       viewProject: "Ver proyecto",
       previous: "Proyecto anterior",
       next: "Proyecto siguiente",
     },
-     technical: {
+    technical: {
       eyebrow: "BASE DE DATOS TÉCNICA // IO-01",
       title: "PERFIL TÉCNICO",
       intro:
@@ -71,7 +73,7 @@ export default {
         "Conocimientos técnicos adquiridos mediante formación académica, proyectos personales y experiencia práctica de desarrollo.",
       educationTitle: "EDUCACIÓN",
     },
-        contact: {
+    contact: {
       title: "Contacto",
       intro:
         "¿Tienes algún proyecto en mente o quieres colaborar? No dudes en contactarme. Siempre estoy abierto a discutir nuevas oportunidades.",
@@ -89,5 +91,4 @@ export default {
       error: "❌ Error al enviar el mensaje:",
     },
   },
-     
 };

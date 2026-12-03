@@ -40,7 +40,9 @@ export default {
       subject: "SUBJECT",
       dossier:
         "{[}Classified file{]}: Developer specialized in {web development}. Status: {active}. Mission: build intuitive, efficient digital experiences. Last seen at advanced training facilities for {Software Engineering}.",
-      cta: "Projects",
+      objectiveLabel: "OBJECTIVE",
+      objective:
+        "Explore the room. Every object holds a file: point at it and click, or use the top menu to jump straight to it.",
     },
        about: {
       title: "About me",
