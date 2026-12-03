@@ -13,7 +13,11 @@ import { Spoiler } from "spoiled";
 import emailjs from "@emailjs/browser";
 import { Section } from "@/components/Section";
 import ReusableTypewriter from "@/components/misc/ReusableTypewriter";
+import HighlightedInitials from "@/components/misc/HighlightedInitials";
+import { useLanguage } from "@/context/useLanguage";
+
 const ContactSection = () => {
+  const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formRef = useRef();
 
@@ -30,12 +34,12 @@ const ContactSection = () => {
       )
       .then(
         () => {
-          alert("✅ Mensaje enviado con éxito!");
+          alert(t("content.contact.success")); 
           formRef.current.reset();
           setIsSubmitting(false);
         },
         (error) => {
-          alert("❌ Error al enviar mensaje: " + error.text);
+          alert(`${t("content.contact.error")} ${error.text}`);
           setIsSubmitting(false);
         }
       );
@@ -46,22 +50,19 @@ const ContactSection = () => {
       {/* Overlay CRT Scanlines */}
       <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,0,0,0.05)_0_2px,transparent_2px_4px)] opacity-20 animate-[scrollLines_6s_linear_infinite]" />
       <h2 className="text-4xl md:text-8xl font-resident tracking-wide text-left text-glow">
-        <span className="text-primary">C</span>ontacto
+        <HighlightedInitials text={t("content.contact.title")} />
       </h2>
 
       <div className="text-left text-muted-foreground mb-6 max-w-2xl text-lg font-mono">
         <ReusableTypewriter
-          paragraphs={[
-            `¿Tenes algun proyecto en mente o quieres colaborar? No dudes en
-          contactarme. Siempre estoy abierto a discutir nuevas oportunidades.`,
-          ]}
+          paragraphs={[t("content.contact.intro")]}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         {/* Columna izquierda */}
         <div className="">
-          <h3 className="text-2xl font-mono mb-6">Información de Contacto</h3>
+          <h3 className="text-2xl font-mono mb-6">{t("content.contact.infoTitle")}</h3>
 
           <div className="space-y-4 justify-center font-mono">
             <div className="flex items-start space-x-4">
@@ -69,27 +70,19 @@ const ContactSection = () => {
                 <Mail className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h4 className="font-medium text-left">Email</h4>
+                <h4 className="font-medium text-left">{t("content.contact.email")}</h4>
                 <Spoiler revealOn="click">ianoliva2000@gmail.com</Spoiler>
               </div>
             </div>
 
-            {/* <div className="flex items-start space-x-4">
-              <div className="p-3 rounded-full bg-primary/10">
-                <Phone className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h4 className="font-medium text-left">Teléfono</h4>
-                <Spoiler revealOn="click">+54 11 44198529</Spoiler>
-              </div>
-            </div> */}
+            
 
             <div className="flex items-start space-x-4">
               <div className="p-3 rounded-full bg-primary/10">
                 <MapPin className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h4 className="font-medium text-left">Ubicación</h4>
+                <h4 className="font-medium text-left">{t("content.contact.location")}</h4>
                 <span className="text-muted-foreground">
                   Buenos Aires, Argentina
                 </span>
@@ -98,7 +91,7 @@ const ContactSection = () => {
           </div>
 
           <div className="pt-8">
-            <h4 className="font-mono mb-2 text-2xl">Conecta conmigo</h4>
+            <h4 className="font-mono mb-2 text-2xl">{t("content.contact.connect")}</h4>
             <div className="flex space-x-4 justify-center">
               <a
                 href="https://www.linkedin.com/in/ian-oliva-dev"
@@ -144,7 +137,7 @@ const ContactSection = () => {
 
         {/* Columna derecha - Formulario */}
         <div className="bg-card  rounded-lg shadow-xs">
-          <h3 className="text-2xl font-mono mb-6">Envia un mensaje</h3>
+          <h3 className="text-2xl font-mono mb-6">{t("content.contact.formTitle")}</h3>
 
           <form
             ref={formRef}
@@ -153,7 +146,7 @@ const ContactSection = () => {
           >
             <div>
               <label htmlFor="name" className="block text-sm  mb-2">
-                Tu nombre
+                {t("content.contact.name")}
               </label>
               <input
                 type="text"
@@ -167,7 +160,7 @@ const ContactSection = () => {
 
             <div>
               <label htmlFor="email" className="block text-sm font-mono mb-2">
-                Tu Email
+                {t("content.contact.email")}
               </label>
               <input
                 type="email"
@@ -181,14 +174,14 @@ const ContactSection = () => {
 
             <div>
               <label htmlFor="message" className="block text-sm font-mono mb-2">
-                Tu Mensaje
+                {t("content.contact.message")}
               </label>
               <textarea
                 id="message"
                 name="message"
                 required
                 className="w-full font-console px-4 py-2 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"
-                placeholder="Escribe tu mensaje..."
+                placeholder={t("content.contact.messagePlaceholder")}
               />
             </div>
 
@@ -199,7 +192,7 @@ const ContactSection = () => {
                 "fog-button w-full flex items-center justify-center gap-2 cursor-target"
               )}
             >
-              {isSubmitting ? "Enviando..." : "Enviar"}
+              {isSubmitting ? t("content.contact.sending") : t("content.contact.send")}
               <Send size={16} />
             </button>
           </form>

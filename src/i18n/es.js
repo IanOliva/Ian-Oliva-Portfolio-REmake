@@ -71,6 +71,23 @@ export default {
         "Conocimientos técnicos adquiridos mediante formación académica, proyectos personales y experiencia práctica de desarrollo.",
       educationTitle: "EDUCACIÓN",
     },
+        contact: {
+      title: "Contacto",
+      intro:
+        "¿Tienes algún proyecto en mente o quieres colaborar? No dudes en contactarme. Siempre estoy abierto a discutir nuevas oportunidades.",
+      infoTitle: "Información de contacto",
+      location: "Ubicación",
+      connect: "Conecta conmigo",
+      formTitle: "Envía un mensaje",
+      name: "Tu nombre",
+      email: "Tu email",
+      message: "Tu mensaje",
+      messagePlaceholder: "Escribe tu mensaje...",
+      send: "Enviar",
+      sending: "Enviando...",
+      success: "✅ ¡Mensaje enviado con éxito!",
+      error: "❌ Error al enviar el mensaje:",
+    },
   },
      
 };

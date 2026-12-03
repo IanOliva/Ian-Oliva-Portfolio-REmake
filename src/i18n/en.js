@@ -70,6 +70,23 @@ export default {
         "Technical knowledge acquired through academic training, personal projects and practical development experience.",
       educationTitle: "EDUCATION",
     },
+    contact: {
+      title: "Contact",
+      intro:
+        "Do you have a project in mind or want to collaborate? Don't hesitate to contact me. I'm always open to discussing new opportunities.",
+      infoTitle: "Contact information",
+      location: "Location",
+      connect: "Connect with me",
+      formTitle: "Send a message",
+      name: "Your name",
+      email: "Your email",
+      message: "Your message",
+      messagePlaceholder: "Write your message...",
+      send: "Send",
+      sending: "Sending...",
+      success: "✅ Message sent successfully!",
+      error: "❌ Failed to send the message:",
+    },
   },
    
 };
