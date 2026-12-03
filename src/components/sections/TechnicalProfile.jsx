@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/context/useLanguage";
 
 const technologies = [
   { name: "C#", level: 85 },
@@ -10,8 +11,33 @@ const technologies = [
   { name: "MySQL", level: 80 },
   { name: "MongoDB", level: 70 },
 ];
+const education = [
+  {
+    id: "tup",
+    title: {
+      es: "Técnico Universitario en Programación",
+      en: "Técnico Universitario en Programación (University Technician in Programming)",
+    },
+    detail: {
+      es: "Universidad Tecnológica Nacional",
+      en: "Universidad Tecnológica Nacional (National Technological University)",
+    },
+  },
+  {
+    id: "software-engineering",
+    title: {
+      es: "Ingeniería de Software",
+      en: "Ingeniería de Software (Software Engineering)",
+    },
+    detail: {
+      es: "En curso",
+      en: "In progress",
+    },
+  },
+];
 
 const TechnicalProfile = () => {
+  const { t, localize } = useLanguage();
   const [selectedTechnology, setSelectedTechnology] = useState(null);
 
   useEffect(() => {
@@ -20,30 +46,26 @@ const TechnicalProfile = () => {
 
   return (
     <section className="min-h-[600px] bg-[#080808] px-6 py-10 text-white md:px-12">
-
       {/* Header */}
       <div className="mb-10 border-b border-red-950/70 pb-5">
         <p className="font-mono text-[10px] tracking-[0.35em] text-red-600">
-          TECHNICAL DATABASE // IO-01
+          {t("content.technical.eyebrow")}
         </p>
 
         <h2 className="mt-2 font-mono text-2xl tracking-[0.2em]">
-          TECHNICAL PROFILE
+          {t("content.technical.title")}
         </h2>
 
         <p className="mt-3 max-w-2xl font-mono text-xs leading-6 text-gray-500">
-          Technical analysis of current programming knowledge,
-          development tools and systems experience.
+          {t("content.technical.intro")}
         </p>
       </div>
 
       {/* Technologies */}
       <div className="grid gap-10 md:grid-cols-2">
-
         {/* Radar provisional */}
         <div className="flex min-h-[350px] items-center justify-center border border-red-950/60 bg-black/40 p-6">
           <div className="relative h-64 w-64">
-
             {/* Radar rings */}
             <div className="absolute inset-0 rounded-full border border-red-900/60" />
             <div className="absolute inset-[12%] rounded-full border border-red-900/50" />
@@ -59,17 +81,13 @@ const TechnicalProfile = () => {
 
             {/* Technology points */}
             {technologies.map((technology, index) => {
-              const angle =
-                (index / technologies.length) * Math.PI * 2;
+              const angle = (index / technologies.length) * Math.PI * 2;
 
-              const radius =
-                35 + (technology.level / 100) * 80;
+              const radius = 35 + (technology.level / 100) * 80;
 
-              const x =
-                Math.cos(angle) * radius;
+              const x = Math.cos(angle) * radius;
 
-              const y =
-                Math.sin(angle) * radius;
+              const y = Math.sin(angle) * radius;
 
               return (
                 <button
@@ -90,9 +108,8 @@ const TechnicalProfile = () => {
 
         {/* Analysis */}
         <div className="border border-red-950/60 bg-black/40 p-6">
-
           <p className="font-mono text-[10px] tracking-[0.3em] text-red-600">
-            SELECTED TECHNOLOGY
+            {t("content.technical.selected")}
           </p>
 
           {selectedTechnology && (
@@ -104,7 +121,7 @@ const TechnicalProfile = () => {
               <div className="mt-6">
                 <div className="mb-2 flex justify-between font-mono text-[10px] text-gray-500">
                   <span>PROFICIENCY</span>
-                  <span>{selectedTechnology.level}%</span>
+                  <span>{t("content.technical.proficiency")}%</span>
                 </div>
 
                 <div className="h-1 bg-gray-900">
@@ -118,8 +135,7 @@ const TechnicalProfile = () => {
               </div>
 
               <p className="mt-8 font-mono text-xs leading-7 text-gray-500">
-                Technical knowledge acquired through academic training,
-                personal projects and practical development experience.
+                {t("content.technical.knowledge")}
               </p>
             </>
           )}
@@ -129,30 +145,25 @@ const TechnicalProfile = () => {
       {/* Education */}
       <div className="mt-10 border border-red-950/60 bg-black/40 p-6">
         <p className="font-mono text-[10px] tracking-[0.3em] text-red-600">
-          EDUCATION
+          {t("content.technical.educationTitle")}
         </p>
 
         <div className="mt-5 space-y-5 font-mono">
-          <div>
-            <p className="text-sm text-white">
-              Técnico Universitario en Programación
-            </p>
-            <p className="mt-1 text-xs text-gray-600">
-              Universidad Tecnológica Nacional
-            </p>
-          </div>
+          {education.map((item) => (
+            <div key={item.id}>
+              <p className="text-sm text-white">{localize(item.title)}</p>
+              <p className="mt-1 text-xs text-gray-600">
+                {localize(item.detail)}
+              </p>
+            </div>
+          ))}
 
           <div>
-            <p className="text-sm text-white">
-              Ingeniería de Software
-            </p>
-            <p className="mt-1 text-xs text-gray-600">
-              En curso
-            </p>
+            <p className="text-sm text-white">Ingeniería de Software</p>
+            <p className="mt-1 text-xs text-gray-600">En curso</p>
           </div>
         </div>
       </div>
-
     </section>
   );
 };

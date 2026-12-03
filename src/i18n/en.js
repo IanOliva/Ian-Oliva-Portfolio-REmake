@@ -59,6 +59,17 @@ export default {
       previous: "Previous project",
       next: "Next project",
     },
+    technical: {
+      eyebrow: "TECHNICAL DATABASE // IO-01",
+      title: "TECHNICAL PROFILE",
+      intro:
+        "Technical analysis of current programming knowledge, development tools and systems experience.",
+      selected: "SELECTED TECHNOLOGY",
+      proficiency: "PROFICIENCY",
+      knowledge:
+        "Technical knowledge acquired through academic training, personal projects and practical development experience.",
+      educationTitle: "EDUCATION",
+    },
   },
    
 };

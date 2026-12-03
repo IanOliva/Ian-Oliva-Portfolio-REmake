@@ -60,6 +60,17 @@ export default {
       previous: "Proyecto anterior",
       next: "Proyecto siguiente",
     },
+     technical: {
+      eyebrow: "BASE DE DATOS TÉCNICA // IO-01",
+      title: "PERFIL TÉCNICO",
+      intro:
+        "Análisis técnico de los conocimientos actuales de programación, herramientas de desarrollo y experiencia en sistemas.",
+      selected: "TECNOLOGÍA SELECCIONADA",
+      proficiency: "NIVEL DE DOMINIO",
+      knowledge:
+        "Conocimientos técnicos adquiridos mediante formación académica, proyectos personales y experiencia práctica de desarrollo.",
+      educationTitle: "EDUCACIÓN",
+    },
   },
      
 };
