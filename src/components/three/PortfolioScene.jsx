@@ -9,6 +9,8 @@ import LanguageSelector from "@/components/ui/LanguageSelector";
 import LoadingScreen from "../ui/LoadingScreen";
 import SectionModal from "../ui/SectionModal";
 import ExplorationProgress from "../ui/ExplorationProgress";
+import NarratorMessage from "../ui/NarratorMessage";
+
 
 const PortfolioScene = () => {
   return (
@@ -42,6 +44,7 @@ const PortfolioScene = () => {
       <LanguageSelector />
       <InteractionPrompt />
       <ExplorationProgress />
+      <NarratorMessage />
       <SectionModal />
     </div>
       <TargetCursor spinDuration={10} hideDefaultCursor={true} />

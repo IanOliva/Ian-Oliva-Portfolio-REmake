@@ -6,7 +6,6 @@ export default {
     about: "Sobre mí",
     projects: "Proyectos",
     contact: "Contacto",
-    links: "Enlaces",
   },
   // Texto del aviso al apuntar un objeto. La clave es el id del objeto.
   objects: {
@@ -14,8 +13,10 @@ export default {
     about: "Leer sobre mí",
     projects: "Ver mis proyectos",
     contact: "Contactarme",
-    links: "Ver mis enlaces",
+    links: "Abrir la puerta",
+    linksLocked: "Examinar la puerta",
   },
+ 
   // Título del modal. La clave es la sección activa.
   sections: {
     hero: "Presentación",
@@ -36,6 +37,12 @@ export default {
   },
     exploration: {
     label: "ARCHIVOS REVISADOS",
+    doorReady: "Algo se movió detrás de la puerta.",
+    goToDoor: "Ir a la puerta",
+  },
+   // Bloque nuevo (junto a exploration):
+  narrator: {
+    locked: "Aún no puedo ir por aquí.",
   },
   // Contenido de cada sección. Las llaves {así} marcan texto resaltado.
   content: {

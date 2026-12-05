@@ -6,7 +6,8 @@ export default {
     about: "About me",
     projects: "Projects",
     contact: "Contact",
-    links: "Links",
+    links: "Open the door",
+    linksLocked: "Examine the door",
   },
 
   objects: {
@@ -33,10 +34,15 @@ export default {
     error: "The room could not be loaded. Check your connection and try again.",
     retry: "Reload",
   },
-    exploration: {
+  exploration: {
     label: "FILES REVIEWED",
+    doorReady: "Something moved behind the door.",
+    goToDoor: "Go to the door",
   },
-   // Section content. Curly braces {like this} mark highlighted text.
+  narrator: {
+    locked: "I can't go this way yet.",
+  },
+  // Section content. Curly braces {like this} mark highlighted text.
   content: {
     hero: {
       file: "CLASSIFIED FILE",
@@ -47,7 +53,7 @@ export default {
       objective:
         "Explore the room. Every object holds a file: point at it and click, or use the top menu to jump straight to it.",
     },
-       about: {
+    about: {
       title: "About me",
       profile:
         "Profile focused on modern [web development]. Shows the ability to turn ideas into stable, usable prototypes. Keeps a continuous routine of improvement, learning and process refinement.",
@@ -57,7 +63,7 @@ export default {
       cvCta: "View CV",
       technologies: "Technologies",
     },
-     projects: {
+    projects: {
       title: "Featured Projects",
       intro: "Here are some of my featured projects:",
       viewProject: "View project",
@@ -93,5 +99,4 @@ export default {
       error: "❌ Failed to send the message:",
     },
   },
-   
 };

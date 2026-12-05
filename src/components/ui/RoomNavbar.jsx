@@ -6,7 +6,8 @@ import { useLanguage } from "@/context/useLanguage";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 // Cada ítem usa el mismo id que el objeto 3D al que lleva.
-const navItems = ["hero", "about", "projects", "contact", "links"];
+// La puerta del final no está: se descubre en la habitación.
+const navItems = ["hero", "about", "projects", "contact"];
 
 export const RoomNavbar = () => {
   const { t } = useLanguage();
@@ -14,15 +15,10 @@ export const RoomNavbar = () => {
     hoveredObject,
     setHoveredObject,
     navigateToObject,
-    isCameraMoving,
-    isReturning,
-    activeSection,
+    isBusy,
   } = usePortfolio();
 
   const clickSound = useRef(null);
-
-  // No se puede viajar a otro objeto mientras la cámara se mueve o hay algo abierto.
-  const isBusy = isCameraMoving || isReturning || Boolean(activeSection);
 
   useEffect(() => {
     const sound = new Audio("/sounds/inventory.mp3");
@@ -71,59 +67,74 @@ export const RoomNavbar = () => {
   };
 
   return (
-    <>
-      {/* Sidebar principal */}
+    <aside
+      className={cn(
+        "fixed top-1 left-1/2 z-50 flex w-[min(92vw,780px)] -translate-x-1/2 flex-row items-center justify-between gap-3 overflow-hidden",
+        "rounded-[2px] border border-stone-800/80 border-b-red-950/70 px-4 py-2 font-typewriter text-lg text-stone-100",
+        "bg-gradient-to-b from-[#110f0f]/90 via-[#0b0a0a]/85 to-[#070707]/90 backdrop-blur-md",
+        "shadow-[0_12px_32px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.04)]",
+        "animate-fade-in motion-reduce:animate-none",
+      )}
+    >
+      {/* Viñeta oscura sutil para integrar la barra con el entorno */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(127,29,29,0.08),transparent_75%)]"
+      />
 
-      <aside
-        className={cn(
-          "fixed top-0 w-1/2 left-1/2 -translate-x-1/2 border border-transparent rounded-lg bg-background/30 backdrop-blur-sm shadow-lg",
-          "flex flex-row justify-evenly items-center gap-2 z-50 font-typewriter",
-          "animate-fade-in text-lg",
-        )}
-      >
-        {/* Overlay CRT Scanlines */}
-        <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,0,0,0.05)_0_2px,transparent_2px_4px)] opacity-20 animate-[scrollLines_6s_linear_infinite]" />
-        {/* {theme toggle} */}
+      {/* Overlay CRT Scanlines discreto */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.03)_0_1px,transparent_1px_3px)] opacity-35"
+      />
+
+      {/* Controles izquierdos */}
+      <div className="relative z-10 flex items-center gap-3">
         <ThemeToggle />
 
-        {/* Logo / Nombre */}
-        <p className="font-bold text-primary">
-          <span className="text-glow text-foreground">Ian Oliva</span>
-          <span className="block text-sm text-primary">Portfolio</span>
+        <p className="leading-tight font-bold">
+          <span className="text-glow text-stone-100">Ian Oliva</span>
+          <span className="block font-mono text-[10px] tracking-[0.25em] text-red-600/90 uppercase">
+            Portfolio
+          </span>
         </p>
+      </div>
 
-        {/* Un botón por objeto de la habitación */}
-        <nav aria-label={t("nav.label")} className="flex flex-row gap-6">
-          {navItems.map((id) => {
-            const isHighlighted = hoveredObject?.id === id;
+      {/* Un botón por objeto de la habitación */}
+      <nav
+        aria-label={t("nav.label")}
+        className="relative z-10 flex flex-row flex-wrap items-center justify-end gap-4 sm:gap-6"
+      >
+        {navItems.map((id) => {
+          const isHighlighted = hoveredObject?.id === id;
 
-            return (
-              <button
-                key={id}
-                type="button"
-                data-text={t(`nav.${id}`)}
-                aria-disabled={isBusy}
-                onClick={() => handleSelect(id)}
-                onMouseEnter={() => handleMouseEnter(id)}
-                onMouseLeave={() => handleLeave(id)}
-                onFocus={(event) => handleFocus(event, id)}
-                onBlur={() => handleLeave(id)}
-                className={cn(
-                  "cursor-target transition-colors duration-300",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500",
-                  "aria-disabled:opacity-50",
-                  isHighlighted
-                    ? "text-primary link-animated"
-                    : "text-foreground/80 hover:text-primary hover:link-animated",
-                )}
-              >
-                {t(`nav.${id}`)}
-              </button>
-            );
-          })}
-        </nav>
-        {/* <Hud /> */}
-      </aside>
-    </>
+          return (
+            <button
+              key={id}
+              type="button"
+              data-text={t(`nav.${id}`)}
+              aria-disabled={isBusy}
+              onClick={() => handleSelect(id)}
+              onMouseEnter={() => handleMouseEnter(id)}
+              onMouseLeave={() => handleLeave(id)}
+              onFocus={(event) => handleFocus(event, id)}
+              onBlur={() => handleLeave(id)}
+              className={cn(
+                "cursor-target transition-colors duration-200",
+                "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500",
+                "aria-disabled:pointer-events-none aria-disabled:opacity-50",
+                isHighlighted
+                  ? "text-red-500 link-animated"
+                  : "text-stone-300 hover:text-red-400 hover:link-animated",
+              )}
+            >
+              {t(`nav.${id}`)}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* <Hud /> */}
+    </aside>
   );
 };

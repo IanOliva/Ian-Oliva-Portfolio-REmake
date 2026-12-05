@@ -1,65 +1,107 @@
+const LINKS = [
+  {
+    id: "01",
+    name: "GITHUB",
+    description: "SOURCE CODE // REPOSITORIES & BUILDS",
+    endpoint: "github.com/IanOliva",
+    url: "https://github.com/IanOliva",
+  },
+  {
+    id: "02",
+    name: "LINKEDIN",
+    description: "PROFESSIONAL NETWORK // DOSSIER",
+    endpoint: "linkedin.com",
+    url: "https://www.linkedin.com/",
+  },
+];
+
 const SocialLinks = () => {
-  const links = [
-    {
-      name: "GITHUB",
-      description: "SOURCE CODE // PROJECTS",
-      url: "https://github.com/IanOliva",
-    },
-    {
-      name: "LINKEDIN",
-      description: "PROFESSIONAL NETWORK",
-      url: "https://www.linkedin.com/",
-    },
-  ];
-
   return (
-    <section className="min-h-[500px] bg-[#080808] px-6 py-10 text-white md:px-12">
+    <section
+      aria-labelledby="social-links-heading"
+      className="flex min-h-[500px] flex-col justify-between bg-[#080808] px-6 py-8 font-mono text-stone-100 md:px-10"
+    >
+      <div>
+        {/* Cabecera tipo pantalla de consola */}
+        <div className="mb-8 border-b border-stone-800 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.3em] text-red-700">
+            <span aria-hidden="true">TTY-02 // EXTERNAL UPLINK</span>
+            <span aria-hidden="true" className="text-stone-500">
+              STATUS: READY
+            </span>
+          </div>
 
-      {/* Header */}
-      <div className="mb-10 border-b border-red-950/70 pb-5">
-        <p className="font-mono text-[10px] tracking-[0.35em] text-red-600">
-          EXTERNAL NETWORK // IO-01
-        </p>
-
-        <h2 className="mt-2 font-mono text-2xl tracking-[0.2em]">
-          EXTERNAL CONNECTIONS
-        </h2>
-
-        <p className="mt-3 max-w-2xl font-mono text-xs leading-6 text-gray-500">
-          External communication channels and professional network
-          connections.
-        </p>
-      </div>
-
-      {/* Links */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {links.map((link) => (
-          <a
-            key={link.name}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group border border-red-950/60 bg-black/40 p-6 transition duration-300 hover:border-red-700 hover:bg-red-950/10"
+          <h2
+            id="social-links-heading"
+            className="mt-2 text-xl uppercase tracking-[0.2em] text-stone-100 sm:text-2xl"
           >
-            <div className="flex items-center justify-between">
+            &gt;_ EXTERNAL CONNECTIONS
+          </h2>
+
+          <p className="mt-2.5 max-w-2xl text-xs leading-6 text-stone-400">
+            External communication channels and professional network nodes.
+          </p>
+        </div>
+
+        {/* Nodos / comandos de consola */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {LINKS.map((link) => (
+            <a
+              key={link.name}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex flex-col justify-between border border-stone-800 bg-[#0c0b0b] p-5 transition duration-150 hover:border-red-800/90 hover:bg-red-950/15 focus-visible:border-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            >
               <div>
-                <p className="font-mono text-lg tracking-[0.2em] text-white transition group-hover:text-red-500">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-stone-500">
+                  <span aria-hidden="true">NODE // {link.id}</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-red-700 transition group-hover:text-red-500"
+                  >
+                    [OPEN]
+                  </span>
+                </div>
+
+                <p className="mt-3 text-lg uppercase tracking-[0.2em] text-stone-100 transition group-hover:text-red-400">
+                  <span
+                    aria-hidden="true"
+                    className="mr-2 text-red-700 transition group-hover:text-red-500"
+                  >
+                    &gt;
+                  </span>
                   {link.name}
                 </p>
 
-                <p className="mt-2 font-mono text-[10px] tracking-[0.15em] text-gray-600">
+                <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
                   {link.description}
                 </p>
               </div>
 
-              <span className="font-mono text-red-700 transition group-hover:translate-x-1">
-                →
-              </span>
-            </div>
-          </a>
-        ))}
+              <div className="mt-5 flex items-center justify-between border-t border-stone-900 pt-3 text-[11px] text-stone-500">
+                <span className="truncate">{link.endpoint}</span>
+                <span
+                  aria-hidden="true"
+                  className="ml-3 text-red-700 transition duration-150 group-hover:translate-x-1 group-hover:text-red-400"
+                >
+                  -&gt;
+                </span>
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
 
+      {/* Pie de consola */}
+      <div
+        aria-hidden="true"
+        className="mt-10 flex items-center justify-between border-t border-stone-900 pt-3 text-[10px] uppercase tracking-[0.25em] text-stone-600"
+      >
+        <span>EOF // SESSION BUFFER</span>
+        <span>TARGET: _BLANK</span>
+      </div>
     </section>
   );
 };

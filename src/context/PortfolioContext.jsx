@@ -1,9 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { REQUIRED_SECTIONS } from "@/data/exploration";
+import { FINAL_SECTION, REQUIRED_SECTIONS } from "@/data/exploration";
+import { playLockedSound } from "@/lib/lockedSound";
 
 const PortfolioContext = createContext(null);
 
 const VISITED_STORAGE_KEY = "portfolio-visited-sections";
+
+// Cuánto tiempo queda en pantalla un mensaje del personaje.
+const NARRATION_MS = 3500;
 
 // El progreso dura lo que dura la visita: sobrevive a recargar la página,
 // pero se reinicia en una visita nueva.
@@ -29,6 +33,19 @@ export const PortfolioProvider = ({ children }) => {
 
   const [visitedSections, setVisitedSections] = useState(loadVisitedSections);
 
+  const [narration, setNarration] = useState(null);
+
+  useEffect(() => {
+    if (!narration) return;
+
+    const timeout = setTimeout(() => setNarration(null), NARRATION_MS);
+
+    return () => clearTimeout(timeout);
+  }, [narration]);
+
+  // Mensajes cortos del personaje. Cada llamada reinicia el tiempo en pantalla.
+  const say = (key) => setNarration({ key, id: Date.now() });
+
   useEffect(() => {
     try {
       sessionStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify(visitedSections));
@@ -50,6 +67,12 @@ export const PortfolioProvider = ({ children }) => {
   explorationProgress.isComplete =
     explorationProgress.count === explorationProgress.total;
 
+  // Hay un viaje en curso, una sección volviendo o algo abierto.
+  const isBusy = isCameraMoving || isReturning || Boolean(activeSection);
+
+  const isSectionLocked = (section) =>
+    section === FINAL_SECTION && !explorationProgress.isComplete;
+
   const openSection = (section) => {
     setActiveSection(section);
     markVisited(section);
@@ -62,7 +85,14 @@ export const PortfolioProvider = ({ children }) => {
 
   const navigateToObject = (section) => {
     // Se ignora el pedido si ya hay un viaje en curso o una sección abierta.
-    if (isCameraMoving || isReturning || activeSection) return;
+    if (isBusy) return;
+
+    // Una sección bloqueada no se abre: el personaje lo comenta y nada más.
+    if (isSectionLocked(section)) {
+      say("narrator.locked");
+      playLockedSound(); 
+      return;
+    }
 
     setCameraTarget({
       section,
@@ -98,6 +128,10 @@ export const PortfolioProvider = ({ children }) => {
 
         isReturning,
         setIsReturning,
+
+        isBusy,
+        isSectionLocked,
+        narration,
 
         visitedSections,
         explorationProgress,
