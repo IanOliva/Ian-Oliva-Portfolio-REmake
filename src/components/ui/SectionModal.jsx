@@ -6,7 +6,7 @@ import AboutSection from "@/components/sections/AboutSection";
 import HeroSection from "@/components/sections/HeroSection";
 import TechnicalProfile from "@/components/sections/TechnicalProfile";
 import ContactSection from "@/components/sections/ContactSection";
-import SocialLinks from "@/components/sections/SocialLinks";
+import EndingSection from "@/components/sections/EndingSection"; 
 
 // Elementos a los que se puede llegar con la tecla Tab.
 const FOCUSABLE_SELECTOR = [
@@ -25,7 +25,7 @@ const SECTION_CODES = {
   projects: "EVIDENCE // 02",
   skills: "AUTOPSY-SPEC // 03",
   contact: "RADIO-FREQ // 04",
-  links: "NETWORK // 05",
+  ending: "NETWORK // 05",
 };
 
 const SectionModal = () => {
@@ -116,8 +116,8 @@ const SectionModal = () => {
         return <TechnicalProfile />;
       case "contact":
         return <ContactSection />;
-      case "links":
-        return <SocialLinks />;
+      case "ending":
+        return <EndingSection />;
       default:
         return null;
     }

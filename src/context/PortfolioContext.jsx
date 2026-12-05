@@ -5,6 +5,7 @@ import { playLockedSound } from "@/lib/lockedSound";
 const PortfolioContext = createContext(null);
 
 const VISITED_STORAGE_KEY = "portfolio-visited-sections";
+const SESSION_START_KEY = "portfolio-session-start";
 
 // Cuánto tiempo queda en pantalla un mensaje del personaje.
 const NARRATION_MS = 3500;
@@ -17,6 +18,22 @@ const loadVisitedSections = () => {
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
+  }
+};
+
+// Momento en que empezó la visita. Se guarda para que recargar la página
+// no reinicie el tiempo.
+const loadSessionStart = () => {
+  try {
+    const saved = Number(sessionStorage.getItem(SESSION_START_KEY));
+
+    if (Number.isFinite(saved) && saved > 0) return saved;
+
+    const now = Date.now();
+    sessionStorage.setItem(SESSION_START_KEY, String(now));
+    return now;
+  } catch {
+    return Date.now();
   }
 };
 
@@ -34,6 +51,11 @@ export const PortfolioProvider = ({ children }) => {
   const [visitedSections, setVisitedSections] = useState(loadVisitedSections);
 
   const [narration, setNarration] = useState(null);
+
+  const [sessionStart] = useState(loadSessionStart);
+
+  const getElapsedSeconds = () =>
+    Math.max(0, Math.round((Date.now() - sessionStart) / 1000));
 
   useEffect(() => {
     if (!narration) return;
@@ -90,7 +112,7 @@ export const PortfolioProvider = ({ children }) => {
     // Una sección bloqueada no se abre: el personaje lo comenta y nada más.
     if (isSectionLocked(section)) {
       say("narrator.locked");
-      playLockedSound(); 
+      playLockedSound();
       return;
     }
 
@@ -135,6 +157,7 @@ export const PortfolioProvider = ({ children }) => {
 
         visitedSections,
         explorationProgress,
+        getElapsedSeconds,
       }}
     >
       {children}

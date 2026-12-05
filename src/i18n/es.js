@@ -13,8 +13,8 @@ export default {
     about: "Leer sobre mí",
     projects: "Ver mis proyectos",
     contact: "Contactarme",
-    links: "Abrir la puerta",
-    linksLocked: "Examinar la puerta",
+    ending: "Abrir la puerta",          
+    endingLocked: "Examinar la puerta", 
   },
  
   // Título del modal. La clave es la sección activa.
@@ -24,7 +24,7 @@ export default {
     projects: "Proyectos",
     skills: "Habilidades técnicas",
     contact: "Contacto",
-    links: "Enlaces",
+    ending: "Fin del expediente",
   },
   prompt: { action: "Clic", keyboardAction: "Enter" },
   modal: { close: "Cerrar" },
@@ -99,6 +99,12 @@ export default {
       sending: "Enviando...",
       success: "✅ ¡Mensaje enviado con éxito!",
       error: "❌ Error al enviar el mensaje:",
+    },
+     ending: {
+      eyebrow: "ARCHIVO FINAL // IO-01",
+      time: "TIEMPO EN LA HABITACIÓN",
+      message: "Todos los archivos fueron leídos. Algo en esta habitación ya sabe que estuviste aquí.",
+      callToAction: "Contáctame luego. Estaré esperando.",
     },
   },
 };

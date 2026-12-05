@@ -6,8 +6,8 @@ export default {
     about: "About me",
     projects: "Projects",
     contact: "Contact",
-    links: "Open the door",
-    linksLocked: "Examine the door",
+    ending: "Open the door",
+    endingLocked: "Examine the door",
   },
 
   objects: {
@@ -24,7 +24,7 @@ export default {
     projects: "Projects",
     skills: "Technical Skills",
     contact: "Contact",
-    links: "Links",
+    ending: "End of file",
   },
   prompt: { action: "Click", keyboardAction: "Enter" },
   modal: { close: "Close" },
@@ -97,6 +97,12 @@ export default {
       sending: "Sending...",
       success: "✅ Message sent successfully!",
       error: "❌ Failed to send the message:",
+    },
+      ending: {
+      eyebrow: "FINAL FILE // IO-01",
+      time: "TIME IN THE ROOM",
+      message: "All the files have been read. Something in this room already knows you were here.",
+      callToAction: "Contact me later. I'll be waiting.",
     },
   },
 };

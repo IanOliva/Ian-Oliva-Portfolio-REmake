@@ -24,7 +24,7 @@ const CAMERA_POSITIONS = {
     target: [4.9, 3, 2],
   },
 
-  links: {
+  ending: {
     position: [2.8, 2.4, 2.8],
     target: [4.95, 1.5, 3.5],
   },
