@@ -15,7 +15,7 @@ const EndingSection = () => {
   const callToAction = t("content.ending.callToAction");
 
   return (
-    <section className="flex min-h-[420px] items-center justify-center bg-[#080808] px-4 py-12 md:px-12">
+    <section className="flex items-center justify-center px-4 md:px-12">
       {/* Hoja de papel escrita a máquina */}
       <article className="paper-sheet relative w-full max-w-2xl rotate-[-0.8deg] px-8 py-10 font-typewriter text-stone-900 md:px-12 md:py-12">
         {/* Cinta que sostiene la hoja, solo decorativa */}
@@ -48,14 +48,11 @@ const EndingSection = () => {
           </div>
         </dl>
 
-        <p className="mt-10 text-2xl leading-relaxed md:text-3xl">
+        <p className="mt-10 text-2xl leading-relaxed md:text-xl">
           {t("content.ending.message")}
         </p>
 
-        <p
-          data-text={callToAction}
-          className="glitch-text mt-5 text-2xl text-red-800 md:text-3xl"
-        >
+        <p data-text={callToAction} className="link-animated mt-5 text-2xl text-red-800 md:text-lg " >
           {callToAction}
         </p>
       </article>

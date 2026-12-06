@@ -10,6 +10,7 @@ import LoadingScreen from "../ui/LoadingScreen";
 import SectionModal from "../ui/SectionModal";
 import ExplorationProgress from "../ui/ExplorationProgress";
 import NarratorMessage from "../ui/NarratorMessage";
+import EndingOverlay from "../ui/EndingOverlay";
 
 
 const PortfolioScene = () => {
@@ -46,6 +47,7 @@ const PortfolioScene = () => {
       <ExplorationProgress />
       <NarratorMessage />
       <SectionModal />
+      <EndingOverlay />
     </div>
       <TargetCursor spinDuration={10} hideDefaultCursor={true} />
       </>

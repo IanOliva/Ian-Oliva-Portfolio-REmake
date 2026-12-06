@@ -31,7 +31,7 @@ const HeroSection = () => {
 
         {/* Guía de exploración: la habitación es la navegación del sitio */}
         <div className="max-w-3xl border-l-2 border-primary pl-4 text-left font-mono opacity-0 animate-fade-in-delay-3">
-          <p className="text-xs tracking-[0.3em] text-primary">
+          <p className="text-xs tracking-[0.3em] text-red-500"> 
             {t("content.hero.objectiveLabel")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
