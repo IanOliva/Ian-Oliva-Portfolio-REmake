@@ -40,7 +40,7 @@ const EndingOverlay = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[100] overflow-y-auto bg-black/50"
+      className="fixed inset-0 z-[100] overflow-y-auto bg-black/50 backdrop-blur-sm"
     >
       <button
         ref={closeButtonRef}
