@@ -1,8 +1,18 @@
 import { useEffect, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { usePortfolio } from "@/context/PortfolioContext";
 
+const HOVER_EMISSIVE_COLOR = "#555454";
+const HOVER_BASE_INTENSITY = 0.08;
+const HOVER_FLASH_INTENSITY = 0.35;
+
+// Velocidades de suavizado (1/segundo). Equivalen a los factores por frame que
+// se usaban antes (0.08 y 0.15 a 60 fps) pero no dependen de la tasa de refresco.
+const FLASH_DECAY_HOVERED = 5;
+const FLASH_DECAY_IDLE = 10;
+
 const InteractiveObject = ({
-   children,
+  children,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   id,
@@ -14,27 +24,21 @@ const InteractiveObject = ({
   const isHovered = hoveredObject?.id === id;
 
   const visualRef = useRef();
+  const materialsRef = useRef([]);
   const flashRef = useRef(0);
+  const appliedRef = useRef(0);
 
   const handlePointerOver = (event) => {
     event.stopPropagation();
 
-    setHoveredObject({
-      id,
-    });
-
-    
-
-    // Flash inicial
-    flashRef.current = 1;
+    // Evita un re-render del provider por cada pointermove sobre el mismo objeto.
+    setHoveredObject((current) => (current?.id === id ? current : { id }));
   };
 
   const handlePointerOut = (event) => {
     event.stopPropagation();
 
-    setHoveredObject(null);
-
-   
+    setHoveredObject((current) => (current?.id === id ? null : current));
   };
 
   const handleClick = (event) => {
@@ -43,47 +47,61 @@ const InteractiveObject = ({
     onInteract?.();
   };
 
+  // Los materiales se juntan una sola vez por hover (no en cada frame).
   useEffect(() => {
-    let animationFrame;
+    if (!isHovered || !visualRef.current) return;
 
-    const animate = () => {
-      if (isHovered) {
-        // Flash inicial que desaparece rápidamente
-        flashRef.current += (0 - flashRef.current) * 0.08;
-      } else {
-        flashRef.current += (0 - flashRef.current) * 0.15;
-      }
+    const found = new Set();
 
-      if (visualRef.current) {
-        const intensity = isHovered
-          ? 0.08 + flashRef.current * 0.35
-          : 0;
+    visualRef.current.traverse((object) => {
+      if (!object.isMesh || !object.material) return;
 
-        visualRef.current.traverse((object) => {
-          if (!object.isMesh || !object.material) return;
+      const list = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
 
-          const materials = Array.isArray(object.material)
-            ? object.material
-            : [object.material];
+      list.forEach((material) => {
+        if (material.emissive) found.add(material);
+      });
+    });
 
-          materials.forEach((material) => {
-            if (!material.emissive) return;
+    found.forEach((material) => material.emissive.set(HOVER_EMISSIVE_COLOR));
 
-            material.emissive.set("#555454");
-            material.emissiveIntensity = intensity;
-          });
-        });
-      }
+    materialsRef.current = [...found];
 
-      animationFrame = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-    };
+    // Flash inicial al entrar.
+    flashRef.current = 1;
   }, [isHovered]);
+
+  useFrame((_, delta) => {
+    const materials = materialsRef.current;
+
+    if (materials.length === 0) return;
+
+    const decay = isHovered ? FLASH_DECAY_HOVERED : FLASH_DECAY_IDLE;
+
+    flashRef.current -= flashRef.current * (1 - Math.exp(-decay * delta));
+
+    const intensity = isHovered
+      ? HOVER_BASE_INTENSITY + flashRef.current * HOVER_FLASH_INTENSITY
+      : flashRef.current * HOVER_FLASH_INTENSITY;
+
+    // Sin cambios visibles: no se toca ningun material.
+    if (Math.abs(intensity - appliedRef.current) < 0.0005 && isHovered) return;
+
+    // Ya se apago del todo: se deja en 0 y el frame queda libre hasta el proximo hover.
+    const settled = !isHovered && intensity < 0.002;
+    const value = settled ? 0 : intensity;
+
+    if (value !== appliedRef.current) {
+      materials.forEach((material) => {
+        material.emissiveIntensity = value;
+      });
+      appliedRef.current = value;
+    }
+
+    if (settled) materialsRef.current = [];
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -105,14 +123,10 @@ const InteractiveObject = ({
         onClick={handleClick}
       >
         <boxGeometry args={hitbox} />
-        <meshBasicMaterial
-          transparent
-          opacity={0}
-        />
+        <meshBasicMaterial transparent opacity={0} />
       </mesh>
     </group>
   );
 };
 
 export default InteractiveObject;
-
