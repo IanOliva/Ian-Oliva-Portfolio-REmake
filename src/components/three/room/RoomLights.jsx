@@ -1,20 +1,7 @@
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-
 const RoomLights = () => {
-  const redLightRef = useRef();
-
-  useFrame(() => {
-    if (!redLightRef.current) return;
-
-    const time = performance.now() * 0.001;
-
-    redLightRef.current.intensity = 0.25 + Math.sin(time * 2) * 0.02;
-  });
-
   return (
     <>
-      {/* Iluminación ambiental */}
+      {/* Iluminacion ambiental */}
       <ambientLight intensity={0.3} />
 
       {/* Luz frontal suave */}
@@ -25,6 +12,10 @@ const RoomLights = () => {
         decay={2}
       />
 
+      {/*
+        Relleno sobre el pizarron. Casi coincide con BoardLight (que es quien proyecta
+        la sombra), asi que aca no se calcula un segundo shadow map.
+      */}
       <spotLight
         position={[3.5, 4.5, -1]}
         intensity={8}
@@ -33,9 +24,6 @@ const RoomLights = () => {
         penumbra={0.6}
         decay={2}
         color="#fff4df"
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
       />
     </>
   );
