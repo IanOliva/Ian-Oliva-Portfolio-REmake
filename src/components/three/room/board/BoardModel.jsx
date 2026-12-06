@@ -1,22 +1,11 @@
 import { useGLTF } from "@react-three/drei";
 import boardModel from "@/assets/models/board.glb";
-
+import { useShadowModel } from "../../hooks/useShadowModel";
 
 const BoardModel = () => {
-  const { scene } = useGLTF(boardModel);
-  scene.traverse((child) => {
-  if (child.isMesh) {
-    child.castShadow = true;
-    child.receiveShadow = true;
-  }
-});
+  const scene = useShadowModel(boardModel);
 
-  return (
-    <primitive
-      object={scene}
-      scale={2.9}
-    />
-  );
+  return <primitive object={scene} scale={2.9} />;
 };
 
 useGLTF.preload(boardModel);

@@ -1,20 +1,20 @@
 import { useGLTF } from "@react-three/drei";
 import boardPinModel from "@/assets/models/board_pin.glb";
+import { useShadowModel } from "../../hooks/useShadowModel";
 
 const BoardPin = ({
   position = [0, 0, 0],
   rotation = [1, 0, 0],
   scale = 6,
 }) => {
-  // Carga el archivo .glb / .gltf desde la carpeta public
-  const { scene } = useGLTF(boardPinModel);
-
-  // Clonamos la escena si vas a renderizar múltiples chinches/pins en pantalla
-  const clonedScene = scene.clone();
+  // El mismo .glb se monta varias veces (una por chinche): hace falta un clon por
+  // instancia. Antes se clonaba en cada render y los props castShadow/receiveShadow
+  // del <primitive> no llegaban a las mallas hijas.
+  const clonedScene = useShadowModel(boardPinModel, { clone: true });
 
   return (
     <group position={position} rotation={rotation} scale={scale}>
-      <primitive object={clonedScene} castShadow receiveShadow />
+      <primitive object={clonedScene} />
     </group>
   );
 };
