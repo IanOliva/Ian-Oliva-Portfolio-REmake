@@ -1,44 +1,33 @@
 import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import lampModel from "@/assets/models/ceilingLamp.glb";
+import { usePortfolio } from "@/context/PortfolioContext";
+import { useShadowModel } from "../../hooks/useShadowModel";
+import { useHorrorFlicker } from "../../hooks/useHorrorFlicker";
 
-const CeilingLamp = ({
-  position = [0, 0, 0],
-}) => {
-  const { scene } = useGLTF(lampModel);
+const LAMP_INTENSITY = 3.5;
+
+const CeilingLamp = ({ position = [0, 0, 0] }) => {
+  const scene = useShadowModel(lampModel);
   const lightRef = useRef();
+  const { activeSection } = usePortfolio();
 
-  scene.traverse((child) => {
-    if (child.isMesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
-    }
-  });
-
-  useFrame(() => {
-    if (!lightRef.current) return;
-
-    const time = performance.now() * 0.001;
-
-    // Pequeña variación para darle vida a la luz
-    lightRef.current.intensity =
-      3.5 + Math.sin(time * 2) * 0.08;
+  // La luz falla de a ratos, salvo mientras el visitante lee una seccion.
+  useHorrorFlicker(lightRef, {
+    base: LAMP_INTENSITY,
+    enabled: !activeSection,
   });
 
   return (
     <group position={position}>
-      {/* Modelo de la lámpara */}
-      <primitive
-        object={scene}
-        scale={1}
-      />
+      {/* Modelo de la lampara */}
+      <primitive object={scene} scale={1} />
 
-      {/* Luz que sale de la lámpara */}
+      {/* Luz que sale de la lampara */}
       <pointLight
         ref={lightRef}
         position={[0, -0.4, 0]}
-        intensity={3.5}
+        intensity={LAMP_INTENSITY}
         distance={10}
         decay={2}
         color="#fff1d0"

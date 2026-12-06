@@ -11,6 +11,7 @@ import SectionModal from "../ui/SectionModal";
 import ExplorationProgress from "../ui/ExplorationProgress";
 import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
+import Vignette from "../ui/Vignette";
 
 
 const PortfolioScene = () => {
@@ -32,13 +33,17 @@ const PortfolioScene = () => {
       >
         <color attach="background" args={["#050505"]} />
 
+        {/* Niebla densa del mismo color que el fondo: los rincones se pierden en la oscuridad. */}
+        <fogExp2 attach="fog" args={["#050505", 0.04]} />
+
         <Suspense fallback={null}>
           <CameraController />
           <Room />
         </Suspense>
       </Canvas>
 
-      
+      <Vignette />
+
        {/* UI HTML por encima del Canvas */}
       <LoadingScreen />
       <RoomNavbar />
