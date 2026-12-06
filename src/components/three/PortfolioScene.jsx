@@ -1,5 +1,6 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { PerformanceMonitor } from "@react-three/drei";
+import { Suspense, useState } from "react";
 import Room from "./Room";
 import CameraController from "./CameraController";
 import InteractionPrompt from "../ui/InteractionPrompt";
@@ -14,21 +15,31 @@ import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 
 
+// Resolucion de render: 1.5 como techo (antes 2) y baja a 1 si el monitor de
+// rendimiento detecta que la escena no sostiene los fps.
+const DPR_HIGH = 1.5;
+const DPR_LOW = 1;
+
 const PortfolioScene = () => {
+  const [dpr, setDpr] = useState(DPR_HIGH);
+
   return (
     <>
     <div className="fixed inset-0 h-full w-full bg-black">
-      <Canvas shadows
+      {/* La camara arranca en la misma pose que usa CameraController: evita un frame con otra vista. */}
+      <Canvas
+        shadows
         camera={{
-          position: [0, 1.6, 7],
+          position: [-4, 4.5, 4.5],
           fov: 55,
           near: 0.1,
-          far: 100,
+          far: 40,
         }}
-        dpr={[1, 2]}
+        dpr={dpr}
         gl={{
           antialias: true,
           alpha: false,
+          powerPreference: "high-performance",
         }}
       >
         <color attach="background" args={["#050505"]} />
@@ -36,10 +47,17 @@ const PortfolioScene = () => {
         {/* Niebla densa del mismo color que el fondo: los rincones se pierden en la oscuridad. */}
         <fogExp2 attach="fog" args={["#050505", 0.04]} />
 
-        <Suspense fallback={null}>
-          <CameraController />
-          <Room />
-        </Suspense>
+        <PerformanceMonitor
+          flipflops={3}
+          onIncline={() => setDpr(DPR_HIGH)}
+          onDecline={() => setDpr(DPR_LOW)}
+          onFallback={() => setDpr(DPR_LOW)}
+        >
+          <Suspense fallback={null}>
+            <CameraController />
+            <Room />
+          </Suspense>
+        </PerformanceMonitor>
       </Canvas>
 
       <Vignette />
