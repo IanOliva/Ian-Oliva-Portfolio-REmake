@@ -10,23 +10,21 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
 - Niebla exponencial, parpadeo de luz con reduced-motion, vineta CSS.
 - DPR adaptativo con `PerformanceMonitor`.
 
-## Siguiente
+## Hecho en la segunda tanda
+- Modo de calidad Alta/Baja (`lib/quality.js`, `QualityProvider`): autodeteccion, eleccion
+  guardada, baja sola si la escena no sostiene los fps. Selector en `SceneSettings`.
+- Linterna (`Flashlight.jsx`): sigue al cursor, se apunta al centro en secciones, tecla F y
+  boton, apagada por defecto en tactil. `FLASHLIGHT_DIM` en `RoomLights.jsx` regula la oscuridad.
+
+## Siguiente (alcance: mejorar la sala actual; sin sala nueva ni cambios de camara)
 1. **Post-procesado ligero** (`@react-three/postprocessing`): grano, aberracion cromatica
-   minima, bloom bajo sobre la lampara. Instalar con `npm i @react-three/postprocessing`
-   (actualiza el lockfile). Mantenerlo desactivable en el modo de baja calidad.
-2. **Modo de calidad** (alta/baja) en un contexto: baja = sin sombras de punto, sin
-   post-procesado, DPR 1. Activarlo por defecto en moviles y con `PerformanceMonitor`.
-3. **Linterna**: `SpotLight` hija de la camara, apuntando al cursor; el resto del cuarto
-   mas oscuro (bajar `ambientLight` y la luz frontal de `RoomLights`).
-4. **Audio posicional** (`PositionalAudio` de drei): zumbido de la lampara sincronizado con
-   `useHorrorFlicker`, ruido al pasar sobre objetos, ambiente de fondo.
-5. **Compresion de modelos de verdad**: `gltf-transform optimize` con Draco/Meshopt y KTX2
-   (necesita `toktx`). `useGLTF` ya soporta Draco y Meshopt sin cambios de codigo; KTX2 requiere
-   `useKTX2` o configurar el `KTX2Loader`.
-6. **Segunda sala / pasillo** (`CorridorPreview` ya existe): sistema de zonas con carga
-   diferida por zona (`React.lazy` + `Suspense`) y puerta de transicion.
-7. **Camaras fijas estilo Resident Evil** por sala, con transicion corta con corte (hoy hay
-   viaje suave hacia cada objeto).
+   minima, bloom bajo sobre la lampara. Colgarlo de `settings.postprocessing`.
+2. **Audio posicional** (`PositionalAudio` de drei): zumbido de la lampara sincronizado con
+   `useHorrorFlicker`, ruido al pasar sobre objetos, ambiente de fondo. Respetar el mute.
+3. **Contenido y detalle de la sala**: props narrativos (notas, polaroids, manchas, sangre
+   seca en el piso/paredes con decals), objetos que reaccionan (el telefono suena, el
+   pizarron cambia), y mas textos de narrador por objeto.
+4. **Compresion de modelos**: `gltf-transform optimize` con Draco/Meshopt y KTX2.
 
 ## Presupuesto de rendimiento sugerido
 | Metrica | Objetivo |
@@ -48,3 +46,6 @@ Medirlo con `<Stats />` de drei y `renderer.info` (`gl.info.render.calls`).
       `prefers-reduced-motion`
 - [ ] Niebla/vineta: el texto de la UI sigue legible
 - [ ] Sombras sin "acne" (rayas) en la pared y el piso
+- [ ] Linterna: sigue al cursor, se apunta al centro al abrir una seccion, F la alterna
+      (y no actua al escribir en el formulario), el cuarto sigue siendo legible
+- [ ] Selector Alta/Baja: en Baja desaparecen las sombras y baja la resolucion; la eleccion persiste
