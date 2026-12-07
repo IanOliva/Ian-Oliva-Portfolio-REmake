@@ -1,0 +1,273 @@
+From 27ba856d5a8aa91cad840ea8760b57f7a006fbc9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 18:30:15 +0000
+Subject: [PATCH 5/7] feat(flashlight): first-person flashlight that follows
+ the cursor
+
+- Flashlight: a SpotLight from the camera aimed along the pointer ray (no scene raycast),
+  with eased aim lag and fade in/out; aims at screen centre while the camera travels or a
+  section is open so the focused object is always lit
+- reuses useHorrorFlicker for rare, short failures (disabled while reading and under
+  prefers-reduced-motion)
+- shadow follows the quality preset (512 map, only in 'high')
+- RoomLights: ambient and front light dim to 40% while the flashlight is on
+  (FLASHLIGHT_DIM is the single knob for how dark the room gets)
+- PortfolioContext: flashlightOn / toggleFlashlight; starts off on touch-first devices
+---
+ src/components/three/Flashlight.jsx      | 126 +++++++++++++++++++++++
+ src/components/three/Room.jsx            |   2 +
+ src/components/three/room/RoomLights.jsx |  41 +++++++-
+ src/context/PortfolioContext.jsx         |  13 +++
+ 4 files changed, 180 insertions(+), 2 deletions(-)
+ create mode 100644 src/components/three/Flashlight.jsx
+
+diff --git a/src/components/three/Flashlight.jsx b/src/components/three/Flashlight.jsx
+new file mode 100644
+index 0000000..4b19f1b
+--- /dev/null
++++ b/src/components/three/Flashlight.jsx
+@@ -0,0 +1,126 @@
++import { useEffect, useMemo, useRef } from "react";
++import { useFrame, useThree } from "@react-three/fiber";
++import * as THREE from "three";
++import { usePortfolio } from "@/context/PortfolioContext";
++import { useQuality } from "@/context/useQuality";
++import { useHorrorFlicker } from "./hooks/useHorrorFlicker";
++
++const INTENSITY = 45;
++const AIM_DISTANCE = 10;
++
++// Velocidades de suavizado (1/segundo).
++const AIM_LAG = 9; // la linterna "pesa": sigue al cursor con un pequeno retraso
++const FADE_SPEED = 6; // encendido / apagado
++
++// Donde se sostiene la linterna respecto de la camara (derecha, abajo, adelante).
++const SHOULDER_OFFSET = new THREE.Vector3(0.35, -0.25, -0.2);
++
++// Vectores temporales reutilizados: nada se aloca dentro del loop.
++const desiredDirection = new THREE.Vector3();
++const lightPosition = new THREE.Vector3();
++
++/**
++ * Linterna en primera persona: un SpotLight que sale de la camara y apunta hacia donde
++ * esta el cursor. No hace raycast contra la escena (seria caro por frame): ilumina lo que
++ * quede en la direccion del puntero, que es justo lo que haria una linterna real.
++ *
++ * Cuando hay un viaje de camara o una seccion abierta apunta al centro de la pantalla,
++ * donde queda el objeto enfocado, asi nunca se queda iluminando "otra cosa".
++ */
++const Flashlight = () => {
++  const lightRef = useRef();
++  const { camera, scene } = useThree();
++  const { flashlightOn, isBusy, activeSection } = usePortfolio();
++  const { settings } = useQuality();
++
++  const target = useMemo(() => new THREE.Object3D(), []);
++  const fade = useRef(flashlightOn ? 1 : 0);
++  const aim = useRef(new THREE.Vector3(0, 0, -1));
++  const aimReady = useRef(false);
++
++  // El target de un SpotLight tiene que estar en la escena para que se actualice.
++  useEffect(() => {
++    const light = lightRef.current;
++
++    if (!light) return;
++
++    light.target = target;
++    scene.add(target);
++
++    return () => {
++      scene.remove(target);
++    };
++  }, [scene, target]);
++
++  useFrame(({ pointer }, rawDelta) => {
++    const light = lightRef.current;
++
++    if (!light) return;
++
++    const delta = Math.min(rawDelta, 0.1);
++
++    fade.current = THREE.MathUtils.damp(
++      fade.current,
++      flashlightOn ? 1 : 0,
++      FADE_SPEED,
++      delta,
++    );
++
++    // Direccion deseada: el rayo del cursor (o el centro de la pantalla si hay una seccion).
++    camera.updateMatrixWorld();
++
++    desiredDirection
++      .set(isBusy ? 0 : pointer.x, isBusy ? 0 : pointer.y, 0.5)
++      .unproject(camera)
++      .sub(camera.position)
++      .normalize();
++
++    if (aimReady.current) {
++      aim.current
++        .lerp(desiredDirection, 1 - Math.exp(-AIM_LAG * delta))
++        .normalize();
++    } else {
++      aim.current.copy(desiredDirection);
++      aimReady.current = true;
++    }
++
++    lightPosition
++      .copy(SHOULDER_OFFSET)
++      .applyQuaternion(camera.quaternion)
++      .add(camera.position);
++
++    light.position.copy(lightPosition);
++    target.position.copy(lightPosition).addScaledVector(aim.current, AIM_DISTANCE);
++  });
++
++  // Falla de forma esporadica (mas espaciada que la lampara). Debe ir DESPUES del
++  // useFrame de arriba: asi el fundido ya esta actualizado cuando se lee.
++  useHorrorFlicker(lightRef, {
++    base: () => INTENSITY * fade.current,
++    enabled: flashlightOn && !activeSection,
++    gap: [20, 40],
++    duration: [0.15, 0.5],
++    floor: 0.15,
++  });
++
++  return (
++    <spotLight
++      ref={lightRef}
++      color="#ffe9c4"
++      intensity={0}
++      angle={0.32}
++      penumbra={0.7}
++      distance={16}
++      decay={2}
++      castShadow={settings.shadows}
++      shadow-mapSize-width={512}
++      shadow-mapSize-height={512}
++      shadow-camera-near={0.3}
++      shadow-camera-far={16}
++      shadow-bias={-0.0004}
++      shadow-normalBias={0.02}
++    />
++  );
++};
++
++export default Flashlight;
+diff --git a/src/components/three/Room.jsx b/src/components/three/Room.jsx
+index 84a8d25..57eb3ce 100644
+--- a/src/components/three/Room.jsx
++++ b/src/components/three/Room.jsx
+@@ -9,6 +9,7 @@ import Door from "./room/door/Door";
+ import RoomLights from "./room/RoomLights";
+ import CeilingLamp from "./room/ceilingLamp/CeilingLamp";
+ import Boardlight from "./room/board/BoardLight";
++import Flashlight from "./Flashlight";
+ 
+ const Room = () => {
+   return (
+@@ -16,6 +17,7 @@ const Room = () => {
+       {/* Luz ambiental */}
+       <RoomLights />
+       <Boardlight />
++      <Flashlight />
+ 
+ 
+       {/* Estructura de la habitación */}
+diff --git a/src/components/three/room/RoomLights.jsx b/src/components/three/room/RoomLights.jsx
+index 40a7a73..949c27e 100644
+--- a/src/components/three/room/RoomLights.jsx
++++ b/src/components/three/room/RoomLights.jsx
+@@ -1,13 +1,50 @@
++import { useRef } from "react";
++import { useFrame } from "@react-three/fiber";
++import { MathUtils } from "three";
++import { usePortfolio } from "@/context/PortfolioContext";
++
++const AMBIENT_INTENSITY = 0.3;
++const FRONT_INTENSITY = 1.2;
++
++// Con la linterna encendida el cuarto queda a media luz (fraccion de la intensidad normal).
++// Es el numero para ajustar cuanta oscuridad se quiere: 1 = sin cambio, 0 = negro total.
++const FLASHLIGHT_DIM = 0.4;
++const DIM_SPEED = 3;
++
+ const RoomLights = () => {
++  const ambientRef = useRef();
++  const frontRef = useRef();
++  const dim = useRef(1);
++
++  const { flashlightOn } = usePortfolio();
++
++  useFrame((_, delta) => {
++    dim.current = MathUtils.damp(
++      dim.current,
++      flashlightOn ? FLASHLIGHT_DIM : 1,
++      DIM_SPEED,
++      Math.min(delta, 0.1),
++    );
++
++    if (ambientRef.current) {
++      ambientRef.current.intensity = AMBIENT_INTENSITY * dim.current;
++    }
++
++    if (frontRef.current) {
++      frontRef.current.intensity = FRONT_INTENSITY * dim.current;
++    }
++  });
++
+   return (
+     <>
+       {/* Iluminacion ambiental */}
+-      <ambientLight intensity={0.3} />
++      <ambientLight ref={ambientRef} intensity={AMBIENT_INTENSITY} />
+ 
+       {/* Luz frontal suave */}
+       <pointLight
++        ref={frontRef}
+         position={[0, 3, 4]}
+-        intensity={1.2}
++        intensity={FRONT_INTENSITY}
+         distance={10}
+         decay={2}
+       />
+diff --git a/src/context/PortfolioContext.jsx b/src/context/PortfolioContext.jsx
+index 4402bfd..c795ef5 100644
+--- a/src/context/PortfolioContext.jsx
++++ b/src/context/PortfolioContext.jsx
+@@ -7,6 +7,12 @@ const PortfolioContext = createContext(null);
+ const VISITED_STORAGE_KEY = "portfolio-visited-sections";
+ const SESSION_START_KEY = "portfolio-session-start";
+ 
++// La linterna arranca encendida solo con mouse: en pantallas tactiles no hay "cursor"
++// que la apunte y el cuarto a oscuras seria dificil de explorar.
++const prefersFinePointer = () =>
++  typeof window !== "undefined" &&
++  Boolean(window.matchMedia?.("(pointer: fine)").matches);
++
+ // Cuánto tiempo queda en pantalla un mensaje del personaje.
+ const NARRATION_MS = 3500;
+ 
+@@ -52,6 +58,10 @@ export const PortfolioProvider = ({ children }) => {
+ 
+   const [narration, setNarration] = useState(null);
+ 
++  const [flashlightOn, setFlashlightOn] = useState(prefersFinePointer);
++
++  const toggleFlashlight = () => setFlashlightOn((current) => !current);
++
+   const [sessionStart] = useState(loadSessionStart);
+ 
+   const getElapsedSeconds = () =>
+@@ -151,6 +161,9 @@ export const PortfolioProvider = ({ children }) => {
+         isReturning,
+         setIsReturning,
+ 
++        flashlightOn,
++        toggleFlashlight,
++
+         isBusy,
+         isSectionLocked,
+         narration,
+-- 
+2.43.0
+

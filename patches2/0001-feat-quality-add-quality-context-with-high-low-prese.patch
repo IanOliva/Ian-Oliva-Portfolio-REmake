@@ -1,0 +1,182 @@
+From ddf1f8547060e9ddac7dc21eb24960be8ff9a48a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 13:42:08 +0000
+Subject: [PATCH 1/7] feat(quality): add quality context with high/low presets
+ and auto-detection
+
+- lib/quality: presets group everything GPU-expensive (max DPR, shadows, post-processing)
+  so components ask for a setting instead of sniffing the device
+- QualityProvider: starts in 'low' only on clear signals (touch-first pointer, <=2 cores,
+  <=2 GB); a saved visitor choice always wins over the automatic one
+- reportLowPerformance can only lower the automatic level, never raise it
+---
+ src/context/QualityContext.js   |  3 ++
+ src/context/QualityProvider.jsx | 60 +++++++++++++++++++++++++++++++++
+ src/context/useQuality.js       | 12 +++++++
+ src/lib/quality.js              | 33 ++++++++++++++++++
+ src/pages/RoomPreview.jsx       |  9 +++--
+ 5 files changed, 114 insertions(+), 3 deletions(-)
+ create mode 100644 src/context/QualityContext.js
+ create mode 100644 src/context/QualityProvider.jsx
+ create mode 100644 src/context/useQuality.js
+ create mode 100644 src/lib/quality.js
+
+diff --git a/src/context/QualityContext.js b/src/context/QualityContext.js
+new file mode 100644
+index 0000000..406fbd3
+--- /dev/null
++++ b/src/context/QualityContext.js
+@@ -0,0 +1,3 @@
++import { createContext } from "react";
++
++export const QualityContext = createContext(null);
+diff --git a/src/context/QualityProvider.jsx b/src/context/QualityProvider.jsx
+new file mode 100644
+index 0000000..df78cae
+--- /dev/null
++++ b/src/context/QualityProvider.jsx
+@@ -0,0 +1,60 @@
++import { useCallback, useMemo, useState } from "react";
++import { QualityContext } from "./QualityContext";
++import {
++  QUALITY_LEVELS,
++  QUALITY_PRESETS,
++  detectInitialQuality,
++} from "@/lib/quality";
++
++const STORAGE_KEY = "portfolio-quality";
++
++// null = el visitante nunca eligio: manda la deteccion automatica.
++const loadSavedChoice = () => {
++  try {
++    const saved = localStorage.getItem(STORAGE_KEY);
++    return QUALITY_LEVELS.includes(saved) ? saved : null;
++  } catch {
++    return null;
++  }
++};
++
++export const QualityProvider = ({ children }) => {
++  const [userChoice, setUserChoice] = useState(loadSavedChoice);
++  const [autoQuality, setAutoQuality] = useState(detectInitialQuality);
++
++  // La eleccion explicita del visitante siempre gana sobre la automatica.
++  const quality = userChoice ?? autoQuality;
++
++  const setQuality = useCallback((level) => {
++    if (!QUALITY_LEVELS.includes(level)) return;
++
++    setUserChoice(level);
++
++    try {
++      localStorage.setItem(STORAGE_KEY, level);
++    } catch {
++      // Sin almacenamiento la eleccion vale solo para esta visita.
++    }
++  }, []);
++
++  // El monitor de rendimiento avisa que la escena no sostiene los fps.
++  // Solo baja la calidad (nunca la sube) y solo si el visitante no eligio una.
++  const reportLowPerformance = useCallback(() => {
++    setAutoQuality("low");
++  }, []);
++
++  const value = useMemo(
++    () => ({
++      quality,
++      settings: QUALITY_PRESETS[quality],
++      isAuto: userChoice === null,
++      setQuality,
++      reportLowPerformance,
++    }),
++    [quality, userChoice, setQuality, reportLowPerformance],
++  );
++
++  return (
++    <QualityContext.Provider value={value}>{children}</QualityContext.Provider>
++  );
++};
+diff --git a/src/context/useQuality.js b/src/context/useQuality.js
+new file mode 100644
+index 0000000..65a6067
+--- /dev/null
++++ b/src/context/useQuality.js
+@@ -0,0 +1,12 @@
++import { useContext } from "react";
++import { QualityContext } from "./QualityContext";
++
++export const useQuality = () => {
++  const context = useContext(QualityContext);
++
++  if (!context) {
++    throw new Error("useQuality must be used inside QualityProvider");
++  }
++
++  return context;
++};
+diff --git a/src/lib/quality.js b/src/lib/quality.js
+new file mode 100644
+index 0000000..9b69a5f
+--- /dev/null
++++ b/src/lib/quality.js
+@@ -0,0 +1,33 @@
++// Niveles de calidad de la escena 3D. Cada preset agrupa todo lo que cuesta GPU,
++// para que los componentes pregunten "¿hay sombras?" y no "¿es un celular?".
++export const QUALITY_LEVELS = ["high", "low"];
++
++export const QUALITY_PRESETS = {
++  high: {
++    // Techo de devicePixelRatio. El PerformanceMonitor puede bajar de aca, nunca subir.
++    maxDpr: 1.5,
++    // Luces con sombra (la lampara de techo y el foco del pizarron).
++    shadows: true,
++    // Efectos de post-procesado (grano, bloom...). Se agregan en commits siguientes.
++    postprocessing: true,
++  },
++  low: {
++    maxDpr: 1,
++    shadows: false,
++    postprocessing: false,
++  },
++};
++
++export const DEFAULT_QUALITY = "high";
++
++// Heuristica conservadora: solo se arranca en "low" cuando hay una senal clara de
++// equipo limitado. Si el equipo no rinde, el PerformanceMonitor lo baja despues.
++export const detectInitialQuality = () => {
++  if (typeof window === "undefined") return DEFAULT_QUALITY;
++
++  const isTouchFirst = window.matchMedia?.("(pointer: coarse)").matches;
++  const lowCores = (navigator.hardwareConcurrency ?? 8) <= 2;
++  const lowMemory = (navigator.deviceMemory ?? 8) <= 2;
++
++  return isTouchFirst || lowCores || lowMemory ? "low" : DEFAULT_QUALITY;
++};
+diff --git a/src/pages/RoomPreview.jsx b/src/pages/RoomPreview.jsx
+index 6d69db9..d3e347f 100644
+--- a/src/pages/RoomPreview.jsx
++++ b/src/pages/RoomPreview.jsx
+@@ -1,13 +1,16 @@
+ import PortfolioScene from "@/components/three/PortfolioScene";
+ import { PortfolioProvider } from "@/context/PortfolioContext";
+ import { LanguageProvider }  from "@/context/LanguageProvider";
++import { QualityProvider } from "@/context/QualityProvider";
+ 
+ const RoomPreview = () => {
+   return (
+     <LanguageProvider>
+-      <PortfolioProvider>
+-        <PortfolioScene />
+-      </PortfolioProvider>
++      <QualityProvider>
++        <PortfolioProvider>
++          <PortfolioScene />
++        </PortfolioProvider>
++      </QualityProvider>
+     </LanguageProvider>
+   );
+ };
+-- 
+2.43.0
+

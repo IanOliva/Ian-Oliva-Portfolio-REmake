@@ -1,0 +1,130 @@
+From 4faea214b1c89f5c137c7a6953ffc74d87dbc31e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 13:42:33 +0000
+Subject: [PATCH 3/7] feat(ui): add Alta/Baja quality selector under the
+ language switcher
+
+- QualityToggle follows LanguageSelector's look and a11y (group + aria-pressed,
+  visible focus ring); the choice is persisted by QualityProvider
+- SceneSettings stacks scene controls in one fixed container so they can be moved together
+- i18n keys for es/en
+---
+ src/components/three/PortfolioScene.jsx |  2 ++
+ src/components/ui/QualityToggle.jsx     | 42 +++++++++++++++++++++++++
+ src/components/ui/SceneSettings.jsx     | 11 +++++++
+ src/i18n/en.js                          |  1 +
+ src/i18n/es.js                          |  1 +
+ 5 files changed, 57 insertions(+)
+ create mode 100644 src/components/ui/QualityToggle.jsx
+ create mode 100644 src/components/ui/SceneSettings.jsx
+
+diff --git a/src/components/three/PortfolioScene.jsx b/src/components/three/PortfolioScene.jsx
+index 8cefdcf..8b6ab5e 100644
+--- a/src/components/three/PortfolioScene.jsx
++++ b/src/components/three/PortfolioScene.jsx
+@@ -7,6 +7,7 @@ import InteractionPrompt from "../ui/InteractionPrompt";
+ import { RoomNavbar } from "@/components/ui/RoomNavbar";
+ import TargetCursor from "@/components/misc/TargetCursor";
+ import LanguageSelector from "@/components/ui/LanguageSelector";
++import SceneSettings from "../ui/SceneSettings";
+ import LoadingScreen from "../ui/LoadingScreen";
+ import SectionModal from "../ui/SectionModal";
+ import ExplorationProgress from "../ui/ExplorationProgress";
+@@ -87,6 +88,7 @@ const PortfolioScene = () => {
+       <LoadingScreen />
+       <RoomNavbar />
+       <LanguageSelector />
++      <SceneSettings />
+       <InteractionPrompt />
+       <ExplorationProgress />
+       <NarratorMessage />
+diff --git a/src/components/ui/QualityToggle.jsx b/src/components/ui/QualityToggle.jsx
+new file mode 100644
+index 0000000..f337722
+--- /dev/null
++++ b/src/components/ui/QualityToggle.jsx
+@@ -0,0 +1,42 @@
++import { cn } from "@/lib/utils";
++import { useLanguage } from "@/context/useLanguage";
++import { useQuality } from "@/context/useQuality";
++import { QUALITY_LEVELS } from "@/lib/quality";
++
++// Selector Alta / Baja. Mismo lenguaje visual que LanguageSelector.
++const QualityToggle = () => {
++  const { quality, setQuality } = useQuality();
++  const { t } = useLanguage();
++
++  return (
++    <div
++      role="group"
++      aria-label={t("quality.label")}
++      className="flex items-center border border-red-900/60 bg-black/80 font-mono text-xs backdrop-blur-sm"
++    >
++      <span className="px-3 py-2 uppercase text-neutral-400">
++        {t("quality.label")}
++      </span>
++
++      {QUALITY_LEVELS.map((level) => (
++        <button
++          key={level}
++          type="button"
++          aria-pressed={quality === level}
++          onClick={() => setQuality(level)}
++          className={cn(
++            "cursor-target px-3 py-2 uppercase transition",
++            "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-500",
++            quality === level
++              ? "bg-red-950/60 text-white"
++              : "text-red-500 hover:text-white",
++          )}
++        >
++          {t(`quality.${level}`)}
++        </button>
++      ))}
++    </div>
++  );
++};
++
++export default QualityToggle;
+diff --git a/src/components/ui/SceneSettings.jsx b/src/components/ui/SceneSettings.jsx
+new file mode 100644
+index 0000000..cb9c4b9
+--- /dev/null
++++ b/src/components/ui/SceneSettings.jsx
+@@ -0,0 +1,11 @@
++import QualityToggle from "./QualityToggle";
++
++// Controles de la escena (calidad, y mas adelante la linterna) apilados bajo el selector
++// de idioma. Para mover todos juntos, basta con cambiar la posicion de este contenedor.
++const SceneSettings = () => (
++  <div className="fixed right-4 top-16 z-[60] flex flex-col items-end gap-2">
++    <QualityToggle />
++  </div>
++);
++
++export default SceneSettings;
+diff --git a/src/i18n/en.js b/src/i18n/en.js
+index 5cec46a..4bf5fe1 100644
+--- a/src/i18n/en.js
++++ b/src/i18n/en.js
+@@ -1,5 +1,6 @@
+ export default {
+   language: { label: "Language" },
++  quality: { label: "Quality", high: "High", low: "Low" },
+   nav: {
+     label: "Sections",
+     hero: "Home",
+diff --git a/src/i18n/es.js b/src/i18n/es.js
+index b084318..dc747e2 100644
+--- a/src/i18n/es.js
++++ b/src/i18n/es.js
+@@ -1,5 +1,6 @@
+ export default {
+   language: { label: "Idioma" },
++  quality: { label: "Calidad", high: "Alta", low: "Baja" },
+   nav: {
+     label: "Secciones",
+     hero: "Inicio",
+-- 
+2.43.0
+

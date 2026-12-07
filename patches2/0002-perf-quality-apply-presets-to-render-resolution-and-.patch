@@ -1,0 +1,145 @@
+From 71d7560c55c2dbcd4a167c478073036be88f097c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 13:42:29 +0000
+Subject: [PATCH 2/7] perf(quality): apply presets to render resolution and
+ shadow-casting lights
+
+- PortfolioScene: DPR = min(adaptive DPR, preset.maxDpr); the PerformanceMonitor now
+  also reports sustained low performance, which drops the automatic quality to 'low'
+  after 2 consecutive declines or when it gives up (fallback)
+- CeilingLamp / BoardLight: castShadow follows preset.shadows, so 'low' skips every
+  shadow pass (the lamp's cubemap shadow alone is 6 scene renders)
+- BoardLight: drop an unused three import
+---
+ src/components/three/PortfolioScene.jsx       | 39 ++++++++++++++-----
+ .../three/room/board/BoardLight.jsx           |  5 ++-
+ .../three/room/ceilingLamp/CeilingLamp.jsx    |  4 +-
+ 3 files changed, 36 insertions(+), 12 deletions(-)
+
+diff --git a/src/components/three/PortfolioScene.jsx b/src/components/three/PortfolioScene.jsx
+index adcf224..8cefdcf 100644
+--- a/src/components/three/PortfolioScene.jsx
++++ b/src/components/three/PortfolioScene.jsx
+@@ -1,6 +1,6 @@
+ import { Canvas } from "@react-three/fiber";
+ import { PerformanceMonitor } from "@react-three/drei";
+-import { Suspense, useState } from "react";
++import { Suspense, useRef, useState } from "react";
+ import Room from "./Room";
+ import CameraController from "./CameraController";
+ import InteractionPrompt from "../ui/InteractionPrompt";
+@@ -13,15 +13,23 @@ import ExplorationProgress from "../ui/ExplorationProgress";
+ import NarratorMessage from "../ui/NarratorMessage";
+ import EndingOverlay from "../ui/EndingOverlay";
+ import Vignette from "../ui/Vignette";
++import { useQuality } from "@/context/useQuality";
+ 
+ 
+-// Resolucion de render: 1.5 como techo (antes 2) y baja a 1 si el monitor de
+-// rendimiento detecta que la escena no sostiene los fps.
+-const DPR_HIGH = 1.5;
+-const DPR_LOW = 1;
++// Resolucion adaptativa: el techo lo pone el preset de calidad (settings.maxDpr) y el
++// PerformanceMonitor la baja a DPR_MIN cuando la escena no sostiene los fps.
++const DPR_MAX = 1.5;
++const DPR_MIN = 1;
++
++// Cuantas bajadas seguidas de rendimiento se toleran antes de pasar a calidad baja.
++const DECLINES_BEFORE_LOW_QUALITY = 2;
+ 
+ const PortfolioScene = () => {
+-  const [dpr, setDpr] = useState(DPR_HIGH);
++  const { settings, reportLowPerformance } = useQuality();
++  const [adaptiveDpr, setAdaptiveDpr] = useState(DPR_MAX);
++  const declines = useRef(0);
++
++  const dpr = Math.min(adaptiveDpr, settings.maxDpr);
+ 
+   return (
+     <>
+@@ -49,9 +57,22 @@ const PortfolioScene = () => {
+ 
+         <PerformanceMonitor
+           flipflops={3}
+-          onIncline={() => setDpr(DPR_HIGH)}
+-          onDecline={() => setDpr(DPR_LOW)}
+-          onFallback={() => setDpr(DPR_LOW)}
++          onIncline={() => {
++            declines.current = 0;
++            setAdaptiveDpr(DPR_MAX);
++          }}
++          onDecline={() => {
++            declines.current += 1;
++            setAdaptiveDpr(DPR_MIN);
++
++            if (declines.current >= DECLINES_BEFORE_LOW_QUALITY) {
++              reportLowPerformance();
++            }
++          }}
++          onFallback={() => {
++            setAdaptiveDpr(DPR_MIN);
++            reportLowPerformance();
++          }}
+         >
+           <Suspense fallback={null}>
+             <CameraController />
+diff --git a/src/components/three/room/board/BoardLight.jsx b/src/components/three/room/board/BoardLight.jsx
+index d7c12fc..e6dc495 100644
+--- a/src/components/three/room/board/BoardLight.jsx
++++ b/src/components/three/room/board/BoardLight.jsx
+@@ -1,12 +1,13 @@
+ import { useEffect, useRef } from "react";
+ import { useThree } from "@react-three/fiber";
+-import * as THREE from "three";
++import { useQuality } from "@/context/useQuality";
+ 
+ const BoardLight = () => {
+   const lightRef = useRef();
+   const targetRef = useRef();
+ 
+   const { scene } = useThree();
++  const { settings } = useQuality();
+ 
+   useEffect(() => {
+     if (!lightRef.current || !targetRef.current) return;
+@@ -31,7 +32,7 @@ const BoardLight = () => {
+         penumbra={0.6}
+         decay={2}
+         color="#fff5e1"
+-        castShadow
++        castShadow={settings.shadows}
+         shadow-mapSize-width={1024}
+         shadow-mapSize-height={1024}
+         shadow-bias={-0.0004}
+diff --git a/src/components/three/room/ceilingLamp/CeilingLamp.jsx b/src/components/three/room/ceilingLamp/CeilingLamp.jsx
+index df0293e..3699d14 100644
+--- a/src/components/three/room/ceilingLamp/CeilingLamp.jsx
++++ b/src/components/three/room/ceilingLamp/CeilingLamp.jsx
+@@ -2,6 +2,7 @@ import { useRef } from "react";
+ import { useGLTF } from "@react-three/drei";
+ import lampModel from "@/assets/models/ceilingLamp.glb";
+ import { usePortfolio } from "@/context/PortfolioContext";
++import { useQuality } from "@/context/useQuality";
+ import { useShadowModel } from "../../hooks/useShadowModel";
+ import { useHorrorFlicker } from "../../hooks/useHorrorFlicker";
+ 
+@@ -11,6 +12,7 @@ const CeilingLamp = ({ position = [0, 0, 0] }) => {
+   const scene = useShadowModel(lampModel);
+   const lightRef = useRef();
+   const { activeSection } = usePortfolio();
++  const { settings } = useQuality();
+ 
+   // La luz falla de a ratos, salvo mientras el visitante lee una seccion.
+   useHorrorFlicker(lightRef, {
+@@ -31,7 +33,7 @@ const CeilingLamp = ({ position = [0, 0, 0] }) => {
+         distance={10}
+         decay={2}
+         color="#fff1d0"
+-        castShadow
++        castShadow={settings.shadows}
+         shadow-mapSize-width={512}
+         shadow-mapSize-height={512}
+         shadow-camera-near={0.3}
+-- 
+2.43.0
+
