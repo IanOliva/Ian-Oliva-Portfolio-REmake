@@ -19,7 +19,8 @@ const randomBetween = (min, max) => min + Math.random() * (max - min);
  *
  * @param {React.RefObject} lightRef  ref de la luz (usa .intensity)
  * @param {object} options
- * @param {number} options.base               intensidad base
+ * @param {number|(() => number)} options.base  intensidad base. Si es funcion se lee en
+ *                                             cada frame (util para sumar un fundido)
  * @param {boolean} [options.enabled=true]    permite eventos de falla
  * @param {[number, number]} [options.gap]    segundos entre eventos
  * @param {[number, number]} [options.duration] duracion de cada evento
@@ -62,6 +63,8 @@ export const useHorrorFlicker = (
       }
     }
 
-    light.intensity = base * multiplier;
+    const baseIntensity = typeof base === "function" ? base() : base;
+
+    light.intensity = baseIntensity * multiplier;
   });
 };
