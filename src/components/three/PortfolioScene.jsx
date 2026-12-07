@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import Room from "./Room";
 import CameraController from "./CameraController";
 import InteractionPrompt from "../ui/InteractionPrompt";
@@ -13,15 +13,23 @@ import ExplorationProgress from "../ui/ExplorationProgress";
 import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
+import { useQuality } from "@/context/useQuality";
 
 
-// Resolucion de render: 1.5 como techo (antes 2) y baja a 1 si el monitor de
-// rendimiento detecta que la escena no sostiene los fps.
-const DPR_HIGH = 1.5;
-const DPR_LOW = 1;
+// Resolucion adaptativa: el techo lo pone el preset de calidad (settings.maxDpr) y el
+// PerformanceMonitor la baja a DPR_MIN cuando la escena no sostiene los fps.
+const DPR_MAX = 1.5;
+const DPR_MIN = 1;
+
+// Cuantas bajadas seguidas de rendimiento se toleran antes de pasar a calidad baja.
+const DECLINES_BEFORE_LOW_QUALITY = 2;
 
 const PortfolioScene = () => {
-  const [dpr, setDpr] = useState(DPR_HIGH);
+  const { settings, reportLowPerformance } = useQuality();
+  const [adaptiveDpr, setAdaptiveDpr] = useState(DPR_MAX);
+  const declines = useRef(0);
+
+  const dpr = Math.min(adaptiveDpr, settings.maxDpr);
 
   return (
     <>
@@ -49,9 +57,22 @@ const PortfolioScene = () => {
 
         <PerformanceMonitor
           flipflops={3}
-          onIncline={() => setDpr(DPR_HIGH)}
-          onDecline={() => setDpr(DPR_LOW)}
-          onFallback={() => setDpr(DPR_LOW)}
+          onIncline={() => {
+            declines.current = 0;
+            setAdaptiveDpr(DPR_MAX);
+          }}
+          onDecline={() => {
+            declines.current += 1;
+            setAdaptiveDpr(DPR_MIN);
+
+            if (declines.current >= DECLINES_BEFORE_LOW_QUALITY) {
+              reportLowPerformance();
+            }
+          }}
+          onFallback={() => {
+            setAdaptiveDpr(DPR_MIN);
+            reportLowPerformance();
+          }}
         >
           <Suspense fallback={null}>
             <CameraController />

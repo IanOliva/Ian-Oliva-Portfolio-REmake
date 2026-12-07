@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
-import * as THREE from "three";
+import { useQuality } from "@/context/useQuality";
 
 const BoardLight = () => {
   const lightRef = useRef();
   const targetRef = useRef();
 
   const { scene } = useThree();
+  const { settings } = useQuality();
 
   useEffect(() => {
     if (!lightRef.current || !targetRef.current) return;
@@ -31,7 +32,7 @@ const BoardLight = () => {
         penumbra={0.6}
         decay={2}
         color="#fff5e1"
-        castShadow
+        castShadow={settings.shadows}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-bias={-0.0004}

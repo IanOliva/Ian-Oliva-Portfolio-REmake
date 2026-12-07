@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import lampModel from "@/assets/models/ceilingLamp.glb";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useQuality } from "@/context/useQuality";
 import { useShadowModel } from "../../hooks/useShadowModel";
 import { useHorrorFlicker } from "../../hooks/useHorrorFlicker";
 
@@ -11,6 +12,7 @@ const CeilingLamp = ({ position = [0, 0, 0] }) => {
   const scene = useShadowModel(lampModel);
   const lightRef = useRef();
   const { activeSection } = usePortfolio();
+  const { settings } = useQuality();
 
   // La luz falla de a ratos, salvo mientras el visitante lee una seccion.
   useHorrorFlicker(lightRef, {
@@ -31,7 +33,7 @@ const CeilingLamp = ({ position = [0, 0, 0] }) => {
         distance={10}
         decay={2}
         color="#fff1d0"
-        castShadow
+        castShadow={settings.shadows}
         shadow-mapSize-width={512}
         shadow-mapSize-height={512}
         shadow-camera-near={0.3}
