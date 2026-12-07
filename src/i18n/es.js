@@ -1,6 +1,7 @@
 export default {
   language: { label: "Idioma" },
   quality: { label: "Calidad", high: "Alta", low: "Baja" },
+  flashlight: { label: "Linterna", toggle: "Encender o apagar la linterna" },
   nav: {
     label: "Secciones",
     hero: "Inicio",
