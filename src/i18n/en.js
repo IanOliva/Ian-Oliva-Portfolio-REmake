@@ -1,5 +1,6 @@
 export default {
   language: { label: "Language" },
+  quality: { label: "Quality", high: "High", low: "Low" },
   nav: {
     label: "Sections",
     hero: "Home",

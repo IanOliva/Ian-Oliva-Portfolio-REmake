@@ -7,6 +7,7 @@ import InteractionPrompt from "../ui/InteractionPrompt";
 import { RoomNavbar } from "@/components/ui/RoomNavbar";
 import TargetCursor from "@/components/misc/TargetCursor";
 import LanguageSelector from "@/components/ui/LanguageSelector";
+import SceneSettings from "../ui/SceneSettings";
 import LoadingScreen from "../ui/LoadingScreen";
 import SectionModal from "../ui/SectionModal";
 import ExplorationProgress from "../ui/ExplorationProgress";
@@ -87,6 +88,7 @@ const PortfolioScene = () => {
       <LoadingScreen />
       <RoomNavbar />
       <LanguageSelector />
+      <SceneSettings />
       <InteractionPrompt />
       <ExplorationProgress />
       <NarratorMessage />
