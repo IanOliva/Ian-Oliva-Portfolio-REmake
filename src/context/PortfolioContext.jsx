@@ -7,6 +7,12 @@ const PortfolioContext = createContext(null);
 const VISITED_STORAGE_KEY = "portfolio-visited-sections";
 const SESSION_START_KEY = "portfolio-session-start";
 
+// La linterna arranca encendida solo con mouse: en pantallas tactiles no hay "cursor"
+// que la apunte y el cuarto a oscuras seria dificil de explorar.
+const prefersFinePointer = () =>
+  typeof window !== "undefined" &&
+  Boolean(window.matchMedia?.("(pointer: fine)").matches);
+
 // Cuánto tiempo queda en pantalla un mensaje del personaje.
 const NARRATION_MS = 3500;
 
@@ -51,6 +57,10 @@ export const PortfolioProvider = ({ children }) => {
   const [visitedSections, setVisitedSections] = useState(loadVisitedSections);
 
   const [narration, setNarration] = useState(null);
+
+  const [flashlightOn, setFlashlightOn] = useState(prefersFinePointer);
+
+  const toggleFlashlight = () => setFlashlightOn((current) => !current);
 
   const [sessionStart] = useState(loadSessionStart);
 
@@ -150,6 +160,9 @@ export const PortfolioProvider = ({ children }) => {
 
         isReturning,
         setIsReturning,
+
+        flashlightOn,
+        toggleFlashlight,
 
         isBusy,
         isSectionLocked,

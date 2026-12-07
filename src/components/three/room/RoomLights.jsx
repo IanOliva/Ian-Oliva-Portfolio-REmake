@@ -1,13 +1,50 @@
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { MathUtils } from "three";
+import { usePortfolio } from "@/context/PortfolioContext";
+
+const AMBIENT_INTENSITY = 0.3;
+const FRONT_INTENSITY = 1.2;
+
+// Con la linterna encendida el cuarto queda a media luz (fraccion de la intensidad normal).
+// Es el numero para ajustar cuanta oscuridad se quiere: 1 = sin cambio, 0 = negro total.
+const FLASHLIGHT_DIM = 0.4;
+const DIM_SPEED = 3;
+
 const RoomLights = () => {
+  const ambientRef = useRef();
+  const frontRef = useRef();
+  const dim = useRef(1);
+
+  const { flashlightOn } = usePortfolio();
+
+  useFrame((_, delta) => {
+    dim.current = MathUtils.damp(
+      dim.current,
+      flashlightOn ? FLASHLIGHT_DIM : 1,
+      DIM_SPEED,
+      Math.min(delta, 0.1),
+    );
+
+    if (ambientRef.current) {
+      ambientRef.current.intensity = AMBIENT_INTENSITY * dim.current;
+    }
+
+    if (frontRef.current) {
+      frontRef.current.intensity = FRONT_INTENSITY * dim.current;
+    }
+  });
+
   return (
     <>
       {/* Iluminacion ambiental */}
-      <ambientLight intensity={0.3} />
+      <ambientLight ref={ambientRef} intensity={AMBIENT_INTENSITY} />
 
       {/* Luz frontal suave */}
       <pointLight
+        ref={frontRef}
         position={[0, 3, 4]}
-        intensity={1.2}
+        intensity={FRONT_INTENSITY}
         distance={10}
         decay={2}
       />
