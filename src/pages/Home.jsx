@@ -7,6 +7,7 @@ import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
 import Footer from "@/components/sections/Footer";
 import DecoderText from "@/components/misc/DecoderText";
+import { playSound, stopSound } from "@/audio/soundManager";
 
 // Separadas en su propio chunk: IntroScreen carga WebGL (ogl), ProjectsSection
 // carga el carrusel Swiper y ContactSection carga emailjs + spoiled. Ninguna
@@ -22,27 +23,15 @@ const Home = () => {
   };
 
   useEffect(() => {
-    let soundtrack = null;
-
-    // El audio se crea y se descarga recién en la primera interacción,
-    // en vez de intentar reproducirlo (y descargarlo) apenas se monta el componente.
-    const startSoundtrack = () => {
-      if (soundtrack) return;
-      soundtrack = new Audio("/sounds/soundtrack.mp3");
-      soundtrack.volume = 0.05;
-      soundtrack.play().catch((err) => {
-        console.warn("Autoplay bloqueado por el navegador", err);
-      });
-    };
+    // La musica se pide e inicia recien en la primera interaccion (politica de autoplay del
+    // navegador), en vez de descargarla apenas se monta el componente.
+    const startSoundtrack = () => playSound("soundtrack");
 
     window.addEventListener("click", startSoundtrack, { once: true });
 
     return () => {
       window.removeEventListener("click", startSoundtrack);
-      if (soundtrack) {
-        soundtrack.pause();
-        soundtrack.currentTime = 0;
-      }
+      stopSound("soundtrack");
     };
   }, []);
 

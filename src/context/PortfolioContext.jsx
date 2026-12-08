@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { FINAL_SECTION, REQUIRED_SECTIONS } from "@/data/exploration";
-import { playLockedSound } from "@/lib/lockedSound";
+import { playSound } from "@/audio/soundManager";
 
 const PortfolioContext = createContext(null);
 
@@ -145,7 +145,7 @@ export const PortfolioProvider = ({ children }) => {
     // Una sección bloqueada no se abre: el personaje lo comenta y nada más.
     if (isSectionLocked(section)) {
       say("narrator.locked");
-      playLockedSound();
+      playSound("doorLocked");
       return;
     }
 
