@@ -69,6 +69,20 @@ const getBaseElement = (id, sound) => {
   if (!element) {
     element = new Audio(sound.src);
     element.preload = "auto";
+
+    // Avisa (solo en desarrollo) cuando falta el archivo, para no buscar el error a ciegas.
+    element.addEventListener(
+      "error",
+      () => {
+        if (import.meta.env?.DEV) {
+          console.warn(
+            `[sound] No se pudo cargar "${sound.src}" (id "${id}"). Falta el archivo en public/?`,
+          );
+        }
+      },
+      { once: true },
+    );
+
     baseElements.set(id, element);
   }
 

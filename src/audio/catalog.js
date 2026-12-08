@@ -28,6 +28,13 @@ export const UI_CLICK_VOLUME = 0.1;
 export const THEME_GLITCH_VOLUME = 1.0;
 export const DOOR_LOCKED_VOLUME = 0.3;
 export const SOUNDTRACK_VOLUME = 0.05;
+// Sonido de cada objeto de la sala al interactuar (ver audio/objectSounds.js).
+export const COMPUTER_INTERACT_VOLUME = 0.5;
+export const BOARD_INTERACT_VOLUME = 0.5;
+export const CABINET_INTERACT_VOLUME = 0.5;
+export const PHONE_INTERACT_VOLUME = 0.5;
+export const DOOR_OPEN_VOLUME = 0.5;
+
 export const ROOM_TONE_VOLUME = 0.22;
 export const LAMP_HUM_VOLUME = 0.5;
 
@@ -60,6 +67,34 @@ export const SOUNDS = {
     src: "/sounds/soundtrack.mp3",
     channel: "music",
     volume: SOUNDTRACK_VOLUME,
+  },
+
+  // Objetos de la sala. Los archivos van en public/sounds/objects/ (ver docs/AUDIO.md).
+  // Mientras un archivo no exista, el objeto simplemente no suena.
+  computerInteract: {
+    src: "/sounds/objects/computer.mp3",
+    channel: "sfx",
+    volume: COMPUTER_INTERACT_VOLUME,
+  },
+  boardInteract: {
+    src: "/sounds/objects/board.mp3",
+    channel: "sfx",
+    volume: BOARD_INTERACT_VOLUME,
+  },
+  cabinetInteract: {
+    src: "/sounds/objects/cabinet.mp3",
+    channel: "sfx",
+    volume: CABINET_INTERACT_VOLUME,
+  },
+  phoneInteract: {
+    src: "/sounds/objects/phone.mp3",
+    channel: "sfx",
+    volume: PHONE_INTERACT_VOLUME,
+  },
+  doorOpen: {
+    src: "/sounds/objects/door-open.mp3",
+    channel: "sfx",
+    volume: DOOR_OPEN_VOLUME,
   },
 
   // Sintetizados (Web Audio): sin archivo.
