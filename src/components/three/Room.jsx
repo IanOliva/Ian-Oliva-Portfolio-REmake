@@ -10,6 +10,7 @@ import RoomLights from "./room/RoomLights";
 import CeilingLamp from "./room/ceilingLamp/CeilingLamp";
 import Boardlight from "./room/board/BoardLight";
 import Flashlight from "./Flashlight";
+import RoomTone from "./audio/RoomTone";
 
 const Room = () => {
   return (
@@ -18,6 +19,7 @@ const Room = () => {
       <RoomLights />
       <Boardlight />
       <Flashlight />
+      <RoomTone />
 
 
       {/* Estructura de la habitación */}

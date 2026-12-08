@@ -3,6 +3,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { Suspense, lazy, useRef, useState } from "react";
 import Room from "./Room";
 import CameraController from "./CameraController";
+import AudioProvider from "./audio/AudioProvider";
 import InteractionPrompt from "../ui/InteractionPrompt";
 import { RoomNavbar } from "@/components/ui/RoomNavbar";
 import TargetCursor from "@/components/misc/TargetCursor";
@@ -79,8 +80,10 @@ const PortfolioScene = () => {
           }}
         >
           <Suspense fallback={null}>
-            <CameraController />
-            <Room />
+            <AudioProvider>
+              <CameraController />
+              <Room />
+            </AudioProvider>
           </Suspense>
 
           {settings.postprocessing && (
