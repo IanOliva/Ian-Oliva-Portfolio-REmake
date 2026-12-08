@@ -5,6 +5,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useQuality } from "@/context/useQuality";
 import { useShadowModel } from "../../hooks/useShadowModel";
 import { useHorrorFlicker } from "../../hooks/useHorrorFlicker";
+import LampHum from "../../audio/LampHum";
 
 const LAMP_INTENSITY = 3.5;
 
@@ -24,6 +25,9 @@ const CeilingLamp = ({ position = [0, 0, 0] }) => {
     <group position={position}>
       {/* Modelo de la lampara */}
       <primitive object={scene} scale={1} />
+
+      {/* Zumbido electrico: baja y se corta junto con la luz */}
+      <LampHum lightRef={lightRef} baseIntensity={LAMP_INTENSITY} />
 
       {/* Luz que sale de la lampara */}
       <pointLight
