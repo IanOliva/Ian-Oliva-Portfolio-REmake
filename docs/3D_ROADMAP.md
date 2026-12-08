@@ -16,15 +16,19 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
 - Linterna (`Flashlight.jsx`): sigue al cursor, se apunta al centro en secciones, tecla F y
   boton, apagada por defecto en tactil. `FLASHLIGHT_DIM` en `RoomLights.jsx` regula la oscuridad.
 
+## Hecho en la tercera tanda
+- Post-procesado (`PostEffects.jsx`, carga diferida, solo en calidad Alta): bloom, grano,
+  aberracion cromatica minima y ToneMapping ACES explicito. Requiere `@react-three/postprocessing`.
+- Audio espacial sintetizado (sin archivos): tono de fondo (`RoomTone`) y zumbido posicional
+  de la lampara que baja con el parpadeo (`LampHum`). Boton de sonido y preferencia guardada.
+
 ## Siguiente (alcance: mejorar la sala actual; sin sala nueva ni cambios de camara)
-1. **Post-procesado ligero** (`@react-three/postprocessing`): grano, aberracion cromatica
-   minima, bloom bajo sobre la lampara. Colgarlo de `settings.postprocessing`.
-2. **Audio posicional** (`PositionalAudio` de drei): zumbido de la lampara sincronizado con
-   `useHorrorFlicker`, ruido al pasar sobre objetos, ambiente de fondo. Respetar el mute.
-3. **Contenido y detalle de la sala**: props narrativos (notas, polaroids, manchas, sangre
-   seca en el piso/paredes con decals), objetos que reaccionan (el telefono suena, el
-   pizarron cambia), y mas textos de narrador por objeto.
-4. **Compresion de modelos**: `gltf-transform optimize` con Draco/Meshopt y KTX2.
+1. **Contenido y detalle de la sala**: props narrativos (notas, polaroids), decals de manchas
+   en piso y paredes, objetos que reaccionan (el telefono suena, el pizarron cambia) y mas
+   textos de narrador por objeto.
+2. **Sonido de objetos**: el telefono, la puerta, el archivero (hoy los sonidos de UI son
+   archivos sueltos sin control de mute; unificarlos bajo `soundOn`).
+3. **Compresion de modelos**: `gltf-transform optimize` con Draco/Meshopt y KTX2.
 
 ## Presupuesto de rendimiento sugerido
 | Metrica | Objetivo |
@@ -48,4 +52,8 @@ Medirlo con `<Stats />` de drei y `renderer.info` (`gl.info.render.calls`).
 - [ ] Sombras sin "acne" (rayas) en la pared y el piso
 - [ ] Linterna: sigue al cursor, se apunta al centro al abrir una seccion, F la alterna
       (y no actua al escribir en el formulario), el cuarto sigue siendo legible
+- [ ] Post-procesado: la imagen no se ve mas lavada ni mas oscura que antes (ToneMapping);
+      en Baja no se descarga el chunk; con reduced-motion no hay grano
+- [ ] Audio: suena tras el primer click, el zumbido baja cuando la lampara parpadea, el boton
+      Sonido silencia y recuerda la eleccion, y se calla al cambiar de pestana
 - [ ] Selector Alta/Baja: en Baja desaparecen las sombras y baja la resolucion; la eleccion persiste
