@@ -2,6 +2,7 @@ export default {
   language: { label: "Idioma" },
   quality: { label: "Calidad", high: "Alta", low: "Baja" },
   flashlight: { label: "Linterna", toggle: "Encender o apagar la linterna" },
+  sound: { label: "Sonido", toggle: "Activar o desactivar el sonido ambiente" },
   nav: {
     label: "Secciones",
     hero: "Inicio",

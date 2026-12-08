@@ -2,6 +2,7 @@ export default {
   language: { label: "Language" },
   quality: { label: "Quality", high: "High", low: "Low" },
   flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off" },
+  sound: { label: "Sound", toggle: "Turn the ambient sound on or off" },
   nav: {
     label: "Sections",
     hero: "Home",
