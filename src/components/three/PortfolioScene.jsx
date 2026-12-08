@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Suspense, lazy, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Room from "./Room";
 import CameraController from "./CameraController";
 import AudioProvider from "./audio/AudioProvider";
@@ -16,6 +16,7 @@ import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 import { useQuality } from "@/context/useQuality";
+import { preloadSounds } from "@/audio/soundManager";
 
 // El post-procesado se descarga aparte: en calidad baja ni siquiera se pide al servidor.
 const PostEffects = lazy(() => import("./PostEffects"));
@@ -35,6 +36,11 @@ const PortfolioScene = () => {
   const declines = useRef(0);
 
   const dpr = Math.min(adaptiveDpr, settings.maxDpr);
+
+  // Pide los sonidos de la sala con anticipacion: el primer clic no tiene demora.
+  useEffect(() => {
+    preloadSounds(["uiClick", "doorLocked"]);
+  }, []);
 
   return (
     <>
