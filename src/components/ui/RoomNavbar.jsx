@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { useEffect, useRef } from "react";
 import Hud from "@/components/misc/healthHud.jsx";
 import ThemeToggle from "@/components/misc/ThemeToggle.jsx";
 import { useLanguage } from "@/context/useLanguage";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { playSound } from "@/audio/soundManager";
 
 // Cada ítem usa el mismo id que el objeto 3D al que lleva.
 // La puerta del final no está: se descubre en la habitación.
@@ -18,33 +18,11 @@ export const RoomNavbar = () => {
     isBusy,
   } = usePortfolio();
 
-  const clickSound = useRef(null);
-
-  useEffect(() => {
-    const sound = new Audio("/sounds/inventory.mp3");
-    sound.volume = 0.1;
-    clickSound.current = sound;
-  }, []);
-
-  // El sonido es un adorno: si el navegador lo bloquea o falla, no debe
-  // impedir que el botón haga su trabajo.
-  const playClickSound = () => {
-    const sound = clickSound.current;
-    if (!sound) return;
-
-    try {
-      sound.currentTime = 0;
-      Promise.resolve(sound.play()).catch(() => {});
-    } catch {
-      // Se ignora el error de audio a propósito.
-    }
-  };
-
   const handleSelect = (id) => {
     if (isBusy) return;
 
     navigateToObject(id);
-    playClickSound();
+    playSound("uiClick");
   };
 
   // Resalta el objeto 3D correspondiente, igual que si se lo apuntara con el mouse.

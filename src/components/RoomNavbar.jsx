@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { useEffect, useRef } from "react";
 import Hud from "@/components/misc/healthHud.jsx";
 import ThemeToggle from "@/components/misc/ThemeToggle.jsx";
 import { useLanguage } from "@/context/useLanguage";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { playSound } from "@/audio/soundManager";
 
 // Cada ítem usa el mismo id que el objeto 3D al que lleva.
 const navItems = ["hero", "about", "projects", "contact", "links"];
@@ -19,34 +19,14 @@ export const RoomNavbar = () => {
     activeSection,
   } = usePortfolio();
 
-  const clickSound = useRef(null);
-
   // No se puede viajar a otro objeto mientras la cámara se mueve o hay algo abierto.
   const isBusy = isCameraMoving || isReturning || Boolean(activeSection);
-
-  useEffect(() => {
-    const sound = new Audio("/sounds/inventory.mp3");
-    sound.volume = 0.1;
-    clickSound.current = sound;
-  }, []);
-
-  const playClickSound = () => {
-    const sound = clickSound.current;
-    if (!sound) return;
-
-    try {
-      sound.currentTime = 0;
-      Promise.resolve(sound.play()).catch(() => {});
-    } catch {
-      // Se ignora el error de audio a propósito.
-    }
-  };
 
   const handleSelect = (id) => {
     console.log("clic en barra:", id, "ocupado:", isBusy);
     if (isBusy) return;
 
-    playClickSound();
+    playSound("uiClick");
     navigateToObject(id);
   };
 
