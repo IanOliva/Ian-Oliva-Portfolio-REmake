@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import Room from "./Room";
 import CameraController from "./CameraController";
 import InteractionPrompt from "../ui/InteractionPrompt";
@@ -15,6 +15,9 @@ import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 import { useQuality } from "@/context/useQuality";
+
+// El post-procesado se descarga aparte: en calidad baja ni siquiera se pide al servidor.
+const PostEffects = lazy(() => import("./PostEffects"));
 
 
 // Resolucion adaptativa: el techo lo pone el preset de calidad (settings.maxDpr) y el
@@ -79,6 +82,12 @@ const PortfolioScene = () => {
             <CameraController />
             <Room />
           </Suspense>
+
+          {settings.postprocessing && (
+            <Suspense fallback={null}>
+              <PostEffects />
+            </Suspense>
+          )}
         </PerformanceMonitor>
       </Canvas>
 
