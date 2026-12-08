@@ -17,6 +17,7 @@ import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 import { useQuality } from "@/context/useQuality";
 import { preloadSounds } from "@/audio/soundManager";
+import { getObjectSoundIds } from "@/audio/objectSounds";
 
 // El post-procesado se descarga aparte: en calidad baja ni siquiera se pide al servidor.
 const PostEffects = lazy(() => import("./PostEffects"));
@@ -39,7 +40,7 @@ const PortfolioScene = () => {
 
   // Pide los sonidos de la sala con anticipacion: el primer clic no tiene demora.
   useEffect(() => {
-    preloadSounds(["uiClick", "doorLocked"]);
+    preloadSounds(["uiClick", ...getObjectSoundIds()]);
   }, []);
 
   return (

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { FINAL_SECTION, REQUIRED_SECTIONS } from "@/data/exploration";
-import { playSound } from "@/audio/soundManager";
+import { playObjectSound } from "@/audio/objectSounds";
 
 const PortfolioContext = createContext(null);
 
@@ -145,9 +145,13 @@ export const PortfolioProvider = ({ children }) => {
     // Una sección bloqueada no se abre: el personaje lo comenta y nada más.
     if (isSectionLocked(section)) {
       say("narrator.locked");
-      playSound("doorLocked");
+      playObjectSound(section, "locked");
       return;
     }
+
+    // Cada objeto suena a su manera. Pasan por aca los tres caminos: clic en el objeto 3D,
+    // la barra de navegacion y el boton de la puerta.
+    playObjectSound(section, "interact");
 
     setCameraTarget({
       section,
