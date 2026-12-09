@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useQuality } from "@/context/useQuality";
 import { useHorrorFlicker } from "./hooks/useHorrorFlicker";
+import { FLASHLIGHT_ANGLE, flashlightState } from "./flashlightState";
 
 const INTENSITY = 45;
 const AIM_DISTANCE = 10;
@@ -91,6 +92,10 @@ const Flashlight = () => {
 
     light.position.copy(lightPosition);
     target.position.copy(lightPosition).addScaledVector(aim.current, AIM_DISTANCE);
+
+    // Lo leen otros efectos (el polvo se ilumina solo dentro del haz).
+    flashlightState.position.copy(lightPosition);
+    flashlightState.direction.copy(aim.current);
   });
 
   // Falla de forma esporadica (mas espaciada que la lampara). Debe ir DESPUES del
@@ -103,12 +108,19 @@ const Flashlight = () => {
     floor: 0.15,
   });
 
+  // Despues del parpadeo: la intensidad ya incluye las fallas, y el polvo las sigue.
+  useFrame(() => {
+    const light = lightRef.current;
+
+    flashlightState.strength = light ? light.intensity / INTENSITY : 0;
+  });
+
   return (
     <spotLight
       ref={lightRef}
       color="#ffe9c4"
       intensity={0}
-      angle={0.32}
+      angle={FLASHLIGHT_ANGLE}
       penumbra={0.7}
       distance={16}
       decay={2}
