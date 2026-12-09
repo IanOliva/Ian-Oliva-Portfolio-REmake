@@ -6,6 +6,7 @@ import BoardModel from "./BoardModel";
 import BoardLine from "./BoardLine";
 import BoardPin from "./BoardPin";
 import BoardEvidence from "./BoardEvidence";
+import { getInspection } from "@/data/inspection";
 import {
   BOARD_ITEMS,
   getItemSize,
@@ -28,6 +29,11 @@ const IMAGES = {
   jala: jalaPolaroid,
 };
 
+// id de cada foto -> frase del personaje al examinarla (data/inspection.js).
+const NARRATIONS = Object.fromEntries(
+  getInspection("about").items.map(({ id, narration }) => [id, narration]),
+);
+
 // Hilos y chinches resueltos una sola vez al cargar el modulo: sus props quedan estables.
 const STRINGS = resolveStrings();
 const PINS = resolvePins();
@@ -35,7 +41,11 @@ const PINS = resolvePins();
 Object.values(IMAGES).forEach((url) => useTexture.preload(url));
 
 const Board = () => {
-  const { navigateToObject } = usePortfolio();
+  const { navigateToObject, inspectedObject, inspectFocus, inspect, releaseInspect } =
+    usePortfolio();
+
+  // Con la camara enfrente (sin modal), cada foto se puede examinar.
+  const isInspecting = inspectedObject === "about";
 
   return (
     <InteractiveObject
@@ -55,6 +65,11 @@ const Board = () => {
           position={[item.at[0], item.at[1], item.z]}
           rotation={[0, 0, item.tilt]}
           size={getItemSize(item)}
+          highlighted={isInspecting && inspectFocus === item.id}
+          onInspect={
+            isInspecting ? () => inspect(item.id, NARRATIONS[item.id]) : undefined
+          }
+          onRelease={() => releaseInspect(item.id)}
         />
       ))}
 
