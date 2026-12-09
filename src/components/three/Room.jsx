@@ -7,11 +7,15 @@ import Board from "./room/board/Board";
 import Telephone from "./room/phone/Telephone";
 import Door from "./room/door/Door";
 import RoomDecals from "./room/decals/RoomDecals";
+import DustMotes from "./DustMotes";
 import RoomLights from "./room/RoomLights";
 import CeilingLamp from "./room/ceilingLamp/CeilingLamp";
 import Boardlight from "./room/board/BoardLight";
 import Flashlight from "./Flashlight";
 import RoomTone from "./audio/RoomTone";
+
+// Posicion de la lampara del techo: la usan la lampara y el polvo (que brilla cerca de ella).
+const LAMP_POSITION = [0, 4.95, 0.5];
 
 const Room = () => {
   return (
@@ -51,7 +55,10 @@ const Room = () => {
       {/* Manchas y suciedad sobre paredes y piso */}
       <RoomDecals />
 
-      <CeilingLamp position={[0, 4.95, 0.5]} />
+      <CeilingLamp position={LAMP_POSITION} />
+
+      {/* Polvo en suspension: se ve al cruzar el haz de la linterna */}
+      <DustMotes lampPosition={LAMP_POSITION} />
 
       {/* Objetos interactivos */}
       <Computer />

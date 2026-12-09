@@ -10,11 +10,14 @@ export const QUALITY_PRESETS = {
     shadows: true,
     // Efectos de post-procesado (grano, bloom...). Se agregan en commits siguientes.
     postprocessing: true,
+    // Particulas de polvo en suspension.
+    dustCount: 300,
   },
   low: {
     maxDpr: 1,
     shadows: false,
     postprocessing: false,
+    dustCount: 80,
   },
 };
 
