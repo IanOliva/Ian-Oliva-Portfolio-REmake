@@ -1,25 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useProgress } from "@react-three/drei";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/useLanguage";
+import { useDialog } from "@/hooks/useDialog";
 import FuzzyText from "../misc/FuzzyText";
 import LightRays from "../misc/LightRays";
 import LoadingBar from "@/components/ui/LoadingBar.jsx";
+import LanguageSelector from "@/components/ui/LanguageSelector";
 
 const FADE_OUT_MS = 500;
 
+// La intro no se puede cerrar con Escape: solo con el botón de continuar.
+const ignoreClose = () => {};
+
 const IntroScreen = ({ onContinue }) => {
-  const { progress, active, errors } = useProgress();
+  const { progress, active, errors, total } = useProgress();
   const { t } = useLanguage();
 
   const [entering, setEntering] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const timeoutRef = useRef(null);
 
+  const titleId = useId();
+  const continueButtonRef = useRef(null);
+
+  const dialogRef = useDialog({
+    isOpen: !dismissed,
+    onClose: ignoreClose,
+    initialFocusRef: continueButtonRef,
+  });
+
   const hasError = errors.length > 0;
-  // Si hay activos cargándose, esperamos a que termine; si no hay activos,
-  // consideramos listo cuando progress >= 100 o no está activo tras iniciar.
-  const isReady = !active && (progress >= 100 || progress === 0);
+  // Listo solo cuando la carga ya empezó (total > 0) y terminó. Antes de que
+  // empiece, progress vale 0 y active es false, y eso NO significa "listo".
+  const hasStarted = total > 0;
+  const isReady = hasStarted && !active && progress >= 100;
 
   useEffect(() => {
     return () => {
@@ -30,7 +45,7 @@ const IntroScreen = ({ onContinue }) => {
   }, []);
 
   const handleContinue = () => {
-    if (entering || hasError) return;
+    if (!isReady || entering || hasError) return;
 
     setEntering(true);
     onContinue?.();
@@ -46,26 +61,33 @@ const IntroScreen = ({ onContinue }) => {
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
       className={cn(
         "fixed inset-0 z-[999] flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center text-white",
         "transition-opacity duration-500 motion-reduce:transition-none",
         entering ? "pointer-events-none opacity-0" : "opacity-100",
       )}
     >
-      {/* Haz de luz atmosférico de fondo */}
-      <LightRays
-        raysOrigin="left"
-        raysColor="#b00020"
-        raysSpeed={1.5}
-        lightSpread={1}
-        fadeDistance={2}
-        rayLength={3}
-        followMouse={true}
-        mouseInfluence={0.1}
-        noiseAmount={0}
-        distortion={0.05}
-        className="custom-rays"
-      />
+      {/* Haz de luz atmosférico de fondo. Va en un contenedor absoluto para que
+          no ocupe lugar y el contenido quede centrado. */}
+      <div className="absolute inset-0">
+        <LightRays
+          raysOrigin="left"
+          raysColor="#b00020"
+          raysSpeed={1.5}
+          lightSpread={1}
+          fadeDistance={2}
+          rayLength={3}
+          followMouse={true}
+          mouseInfluence={0.1}
+          noiseAmount={0}
+          distortion={0.05}
+          className="custom-rays"
+        />
+      </div>
 
       {/* Viñeta para mejorar contraste del texto sobre los rayos */}
       <div
@@ -73,12 +95,22 @@ const IntroScreen = ({ onContinue }) => {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.85)_100%)]"
       />
 
+      {/* El selector de idioma tiene que estar dentro de la intro para poder usarse */}
+      <LanguageSelector />
+
       {/* Contenido principal */}
       <div className="relative z-10 flex w-full max-w-lg flex-col items-center font-typewriter">
-        <FuzzyText>BIENVENIDO</FuzzyText>
+        {/* El título animado se dibuja en un canvas: este es el que leen los lectores de pantalla */}
+        <h1 id={titleId} className="sr-only">
+          {t("intro.title")}
+        </h1>
+
+        <div aria-hidden="true">
+          <FuzzyText>{t("intro.title")}</FuzzyText>
+        </div>
 
         <p className="mt-4 max-w-md text-sm tracking-wide text-stone-300 sm:text-base [text-shadow:0_2px_6px_rgba(0,0,0,0.95)]">
-          Una presentación con una estética survival horror.
+          {t("intro.subtitle")}
         </p>
 
         {/* Estado de carga 3D o error */}
@@ -105,10 +137,16 @@ const IntroScreen = ({ onContinue }) => {
                 </div>
               )}
 
+              {/* Anuncia a los lectores de pantalla cuando la escena termina de cargar */}
+              <p role="status" className="sr-only">
+                {isReady ? t("intro.ready") : ""}
+              </p>
+
               <button
+                ref={continueButtonRef}
                 type="button"
                 onClick={handleContinue}
-                disabled={!isReady || entering}
+                aria-disabled={!isReady || entering}
                 className={cn(
                   "cursor-target mt-2 border px-7 py-3 text-sm uppercase tracking-[0.25em] transition-all duration-300",
                   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500",
@@ -118,10 +156,10 @@ const IntroScreen = ({ onContinue }) => {
                 )}
               >
                 {entering
-                  ? "ACCEDIENDO..."
+                  ? t("intro.entering")
                   : isReady
-                    ? "CONTINUAR"
-                    : "CARGANDO ESCENA..."}
+                    ? t("intro.continue")
+                    : t("intro.loadingScene")}
               </button>
             </>
           )}

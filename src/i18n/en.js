@@ -3,6 +3,14 @@ export default {
   quality: { label: "Quality", high: "High", low: "Low" },
   flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off" },
   sound: { label: "Sound", toggle: "Turn the ambient sound on or off" },
+   intro: {
+    title: "WELCOME",
+    subtitle: "A presentation with a survival horror aesthetic.",
+    loadingScene: "LOADING SCENE...",
+    ready: "Scene ready. You can continue now.",
+    continue: "CONTINUE",
+    entering: "ENTERING...",
+  },
   nav: {
     label: "Sections",
     hero: "Home",

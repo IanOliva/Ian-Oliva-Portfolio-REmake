@@ -3,6 +3,14 @@ export default {
   quality: { label: "Calidad", high: "Alta", low: "Baja" },
   flashlight: { label: "Linterna", toggle: "Encender o apagar la linterna" },
   sound: { label: "Sonido", toggle: "Activar o desactivar el sonido ambiente" },
+   intro: {
+    title: "BIENVENIDO",
+    subtitle: "Una presentación con una estética survival horror.",
+    loadingScene: "CARGANDO ESCENA...",
+    ready: "Escena lista. Ya puedes continuar.",
+    continue: "CONTINUAR",
+    entering: "ACCEDIENDO...",
+  },
   nav: {
     label: "Secciones",
     hero: "Inicio",
