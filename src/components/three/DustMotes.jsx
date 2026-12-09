@@ -5,7 +5,7 @@ import { useQuality } from "@/context/useQuality";
 import { FLASHLIGHT_ANGLE, flashlightState } from "./flashlightState";
 
 // Perillas de ajuste del polvo.
-const POINT_SIZE = 18; // tamano base de cada mota
+const POINT_SIZE = 10; // tamano base de cada mota
 const MAX_POINT_PX = 10; // tope de tamano en pantalla (motas muy cercanas a la camara)
 const BEAM_BRIGHTNESS = 0.9; // cuanto se ilumina una mota dentro del haz
 const LAMP_GLOW = 0.3; // brillo tenue de las motas cerca de la lampara
