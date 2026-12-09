@@ -9,6 +9,7 @@ import { RoomNavbar } from "@/components/ui/RoomNavbar";
 import TargetCursor from "@/components/misc/TargetCursor";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import SceneSettings from "../ui/SceneSettings";
+import InspectionBar from "../ui/InspectionBar";
 import IntroScreen from "../sections/IntroScreen";
 import SectionModal from "../ui/SectionModal";
 import ExplorationProgress from "../ui/ExplorationProgress";
@@ -111,6 +112,7 @@ const PortfolioScene = () => {
       <InteractionPrompt />
       <ExplorationProgress />
       <NarratorMessage />
+      <InspectionBar />
       <SectionModal />
       <EndingOverlay />
     </div>

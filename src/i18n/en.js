@@ -52,6 +52,26 @@ export default {
   },
   narrator: {
     locked: "I can't go this way yet.",
+    board: {
+      arrive: "Someone put this board together. Every photo seems to hide something.",
+      ian: "That face looks familiar. Someone circled it in red ink.",
+      map: "It seems to be Argentina. The red circle lands near Buenos Aires.",
+      cudi: "A building with the letters CUDI. The photo is dated 2021.",
+      utn: "A classic façade, with trees along the sidewalk. Marked 2024.",
+      jala: "Huge letters: Jalasoft. 2026. The most recent one of them all.",
+    },
+  },
+  inspect: {
+    label: "Examine the board",
+    title: "EXAMINING",
+    exit: "Back",
+    items: {
+      ian: "Portrait",
+      map: "Map",
+      cudi: "Polaroid 2021",
+      utn: "Polaroid 2024",
+      jala: "Polaroid 2026",
+    },
   },
   // Section content. Curly braces {like this} mark highlighted text.
   content: {

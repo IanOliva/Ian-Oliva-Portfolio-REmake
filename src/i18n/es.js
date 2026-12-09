@@ -54,6 +54,26 @@ export default {
    // Bloque nuevo (junto a exploration):
   narrator: {
     locked: "Aún no puedo ir por aquí.",
+    board: {
+      arrive: "Alguien armó este tablero. Cada foto parece esconder algo.",
+      ian: "Esa cara me resulta familiar. Alguien la rodeó con tinta roja.",
+      map: "Al parecer es de Argentina. El círculo rojo cae cerca de Buenos Aires.",
+      cudi: "Un edificio con las letras CUDI. La foto está fechada en 2021.",
+      utn: "Una fachada clásica, con árboles en la vereda. Anotaron 2024.",
+      jala: "Letras enormes: Jalasoft. 2026. La más reciente de todas.",
+    },
+  },
+  inspect: {
+    label: "Examinar el tablero",
+    title: "EXAMINANDO",
+    exit: "Volver",
+    items: {
+      ian: "Retrato",
+      map: "Mapa",
+      cudi: "Polaroid 2021",
+      utn: "Polaroid 2024",
+      jala: "Polaroid 2026",
+    },
   },
   // Contenido de cada sección. Las llaves {así} marcan texto resaltado.
   content: {
