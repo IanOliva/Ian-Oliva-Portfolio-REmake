@@ -4,7 +4,7 @@ import { PositionalAudio } from "three";
 import { useAudioListener } from "./useAudioListener";
 
 // Perillas de ajuste.
-const HUM_LEVEL = 0.5; // volumen base del zumbido (0 a 1)
+const HUM_LEVEL = 0.1; // volumen base del zumbido (0 a 1)
 const MAINS_HZ = 100; // la red de 50 Hz (Argentina) zumba al doble de la frecuencia
 const LOWPASS_HZ = 700;
 const REF_DISTANCE = 1.5; // hasta aca no atenua; despues baja con la distancia

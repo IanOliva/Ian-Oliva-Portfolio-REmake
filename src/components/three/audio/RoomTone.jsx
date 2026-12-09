@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useAudioListener } from "./useAudioListener";
 
 // Ajustes del ambiente. TONE_LEVEL es la "perilla" de volumen (0 a 1).
-const TONE_LEVEL = 0.22;
+const TONE_LEVEL = 1;
 const NOISE_SECONDS = 8;
 const LOWPASS_HZ = 180;
 const EDGE_FADE_SAMPLES = 4096;
