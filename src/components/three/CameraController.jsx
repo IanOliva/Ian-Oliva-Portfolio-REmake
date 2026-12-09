@@ -49,6 +49,7 @@ const CameraController = () => {
 
   const {
     activeSection,
+    inspectedObject,
     cameraTarget,
     isCameraMoving,
     finishCameraMovement,
@@ -109,7 +110,7 @@ const CameraController = () => {
    */
   useEffect(() => {
     const handleMouseMove = (event) => {
-      if (activeSection || isCameraMoving) {
+      if (activeSection || inspectedObject || isCameraMoving) {
         return;
       }
 
@@ -125,7 +126,7 @@ const CameraController = () => {
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [activeSection, isCameraMoving]);
+  }, [activeSection, inspectedObject, isCameraMoving]);
 
   useEffect(() => {
     if (!isReturning) return;
@@ -169,7 +170,12 @@ const CameraController = () => {
     }
 
     // MOUSE LOOK
-    if (!isTravelling.current && !activeSection && !isCameraMoving) {
+    if (
+      !isTravelling.current &&
+      !activeSection &&
+      !inspectedObject &&
+      !isCameraMoving
+    ) {
       const t = 1 - Math.exp(-LOOK_DAMPING * delta);
 
       currentRotation.current.x +=

@@ -25,13 +25,18 @@ const lightPosition = new THREE.Vector3();
  * esta el cursor. No hace raycast contra la escena (seria caro por frame): ilumina lo que
  * quede en la direccion del puntero, que es justo lo que haria una linterna real.
  *
- * Cuando hay un viaje de camara o una seccion abierta apunta al centro de la pantalla,
+ * Cuando hay un viaje de camara o una ventana abierta apunta al centro de la pantalla,
  * donde queda el objeto enfocado, asi nunca se queda iluminando "otra cosa".
  */
 const Flashlight = () => {
   const lightRef = useRef();
   const { camera, scene } = useThree();
-  const { flashlightOn, isBusy, activeSection } = usePortfolio();
+  const { flashlightOn, isCameraMoving, isReturning, activeSection } =
+    usePortfolio();
+
+  // En un viaje o con una ventana abierta apunta al centro (donde queda el objeto enfocado).
+  // Al inspeccionar un objeto NO: la linterna es la herramienta para examinarlo y sigue al cursor.
+  const aimAtCenter = isCameraMoving || isReturning || Boolean(activeSection);
   const { settings } = useQuality();
 
   const target = useMemo(() => new THREE.Object3D(), []);
@@ -71,7 +76,7 @@ const Flashlight = () => {
     camera.updateMatrixWorld();
 
     desiredDirection
-      .set(isBusy ? 0 : pointer.x, isBusy ? 0 : pointer.y, 0.5)
+      .set(aimAtCenter ? 0 : pointer.x, aimAtCenter ? 0 : pointer.y, 0.5)
       .unproject(camera)
       .sub(camera.position)
       .normalize();
