@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { playSound } from "@/audio/soundManager";
 
 const ThemeToggle = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -20,9 +21,7 @@ const ThemeToggle = () => {
   }, []);
 
   const toggleTheme = () => {
-    const glitchSound = new Audio("/sounds/glitch.mp3");
-    glitchSound.volume = 1.0;
-    glitchSound.play();
+    playSound("themeGlitch");
 
     const body = document.body;
     body.classList.add("animate-glitch");

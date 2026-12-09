@@ -6,8 +6,10 @@ import "swiper/css";
 import "swiper/css/navigation";
 import { Navigation, Autoplay } from "swiper/modules";
 import { projects } from "@/data/projects";
+import { useLanguage } from "@/context/useLanguage";
 
 const ProjectsCarousel = () => {
+  const { t, localize } = useLanguage();
   return (
     <section className="overflow-hidden py-10">
       <Swiper
@@ -28,8 +30,9 @@ const ProjectsCarousel = () => {
         }}
         className="px-6 "
       >
-        {/* 🔥 Flechas personalizadas */}
         <button
+          type="button"
+          aria-label={t("content.projects.previous")} 
           className="custom-prev cursor-target absolute z-10 top-1/2 left-2 -translate-y-1/2 
         bg-black/70 border border-console shadow-[0_0_10px_var(--color-console)] 
         p-3 rounded-full text-console transition-transform duration-200 
@@ -39,6 +42,8 @@ const ProjectsCarousel = () => {
         </button>
 
         <button
+        type="button"
+          aria-label={t("content.projects.next")} 
           className="custom-next cursor-target absolute z-10 top-1/2 right-2 -translate-y-1/2 
         bg-black/70 border border-console shadow-[0_0_10px_var(--color-console)] 
         p-3 rounded-full text-console transition-transform duration-200 
@@ -48,7 +53,10 @@ const ProjectsCarousel = () => {
         </button>
 
         {projects.map((project, i) => (
-          <SwiperSlide key={i} className="transition-all duration-500 !overflow-visible">
+          <SwiperSlide
+            key={i}
+            className="transition-all duration-500 !overflow-visible"
+          >
             {({ isActive }) => (
               <div
                 className={`rounded-2xl cursor-target shadow-lg overflow-hidden transition-transform duration-500 console-frame ${
@@ -60,7 +68,7 @@ const ProjectsCarousel = () => {
                 <div className="h-30 w-full">
                   <img
                     src={project.img}
-                    alt={project.alt}
+                    alt={localize(project.alt)} 
                     width={project.width}
                     height={project.height}
                     loading={i === 0 ? "eager" : "lazy"}
@@ -77,7 +85,7 @@ const ProjectsCarousel = () => {
                     <p className="text-black">{project.role}</p>
                   </div> */}
                   <p className="text-sm text-foreground font-mono mb-3">
-                    {project.description}
+                    {localize(project.description)} 
                   </p>
 
                   <div className="flex flex-wrap gap-2 mb-4">
@@ -98,7 +106,7 @@ const ProjectsCarousel = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-lg text-red-500 font-console hover:underline"
                     >
-                      Ver proyecto <ExternalLink size={16} />
+                      {t("content.projects.viewProject")} <ExternalLink size={16} />
                     </a>
                   </div>
                 </div>

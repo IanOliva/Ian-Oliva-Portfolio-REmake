@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import Hud from "./misc/healthHud.jsx";
-import { Slide } from "react-awesome-reveal";
 import ThemeToggle from "./misc/ThemeToggle.jsx";
+import { playSound } from "@/audio/soundManager";
 
 const navItems = [
   { name: "Inicio", href: "#hero" },
@@ -18,11 +18,8 @@ export const Navbar = () => {
 
   // Sonido al click de links
   useEffect(() => {
-    const linkSound = new Audio("/sounds/inventory.mp3");
-    linkSound.volume = 0.1;
     const handleLinkClick = () => {
-      linkSound.currentTime = 0;
-      linkSound.play();
+      playSound("uiClick");
     };
     document.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", handleLinkClick);
