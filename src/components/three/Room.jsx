@@ -6,6 +6,7 @@ import FilingCabinet from "./room/file cabinet/FilingCabinet";
 import Board from "./room/board/Board";
 import Telephone from "./room/phone/Telephone";
 import Door from "./room/door/Door";
+import RoomDecals from "./room/decals/RoomDecals";
 import RoomLights from "./room/RoomLights";
 import CeilingLamp from "./room/ceilingLamp/CeilingLamp";
 import Boardlight from "./room/board/BoardLight";
@@ -46,6 +47,9 @@ const Room = () => {
       <Wall position={[0, 2.5, 5]} rotation={[0, 0, 0]} size={[10, 5]} />
 
       <Ceiling />
+
+      {/* Manchas y suciedad sobre paredes y piso */}
+      <RoomDecals />
 
       <CeilingLamp position={[0, 4.95, 0.5]} />
 
