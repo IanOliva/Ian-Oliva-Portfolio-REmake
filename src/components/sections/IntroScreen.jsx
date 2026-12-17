@@ -6,7 +6,7 @@ import { useDialog } from "@/hooks/useDialog";
 import FuzzyText from "../misc/FuzzyText";
 import LightRays from "../misc/LightRays";
 import LoadingBar from "@/components/ui/LoadingBar.jsx";
-import LanguageSelector from "@/components/ui/LanguageSelector";
+import WelcomeSettings from "@/components/ui/WelcomeSettings";
 import { playWhenAllowed, preloadSounds, stopSound } from "@/audio/soundManager";
 
 const FADE_OUT_MS = 500;
@@ -121,9 +121,6 @@ const IntroScreen = ({ onContinue }) => {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.85)_100%)]"
       />
 
-      {/* El selector de idioma tiene que estar dentro de la intro para poder usarse */}
-      <LanguageSelector />
-
       {/* Contenido principal */}
       <div className="relative z-10 flex w-full max-w-lg flex-col items-center font-typewriter">
         {/* El título animado se dibuja en un canvas: este es el que leen los lectores de pantalla */}
@@ -190,6 +187,9 @@ const IntroScreen = ({ onContinue }) => {
             </>
           )}
         </div>
+
+        {/* Idioma, graficos y linterna: dentro de la intro para poder usarse (es un dialogo modal) */}
+        <WelcomeSettings />
       </div>
     </div>
   );

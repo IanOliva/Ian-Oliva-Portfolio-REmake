@@ -7,8 +7,6 @@ import AudioProvider from "./audio/AudioProvider";
 import InteractionPrompt from "../ui/InteractionPrompt";
 import { RoomNavbar } from "@/components/ui/RoomNavbar";
 import TargetCursor from "@/components/misc/TargetCursor";
-import LanguageSelector from "@/components/ui/LanguageSelector";
-import SceneSettings from "../ui/SceneSettings";
 import InspectionBar from "../ui/InspectionBar";
 import IntroScreen from "../sections/IntroScreen";
 import SectionModal from "../ui/SectionModal";
@@ -17,6 +15,7 @@ import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 import { useQuality } from "@/context/useQuality";
+import { useFlashlightShortcut } from "@/hooks/useFlashlightShortcut";
 import { playWhenAllowed, preloadSounds, stopSound } from "@/audio/soundManager";
 import { getObjectSoundIds } from "@/audio/objectSounds";
 
@@ -34,6 +33,9 @@ const DECLINES_BEFORE_LOW_QUALITY = 2;
 
 const PortfolioScene = () => {
   const { settings, reportLowPerformance } = useQuality();
+
+  // F enciende/apaga la linterna. Va aca (siempre montado) y no en el panel de ajustes.
+  useFlashlightShortcut();
   const [adaptiveDpr, setAdaptiveDpr] = useState(DPR_MAX);
   const declines = useRef(0);
 
@@ -123,8 +125,6 @@ const PortfolioScene = () => {
        {/* UI HTML por encima del Canvas */}
       <IntroScreen onContinue={startAmbient} />
       <RoomNavbar />
-      <LanguageSelector />
-      <SceneSettings />
       <InteractionPrompt />
       <ExplorationProgress />
       <NarratorMessage />

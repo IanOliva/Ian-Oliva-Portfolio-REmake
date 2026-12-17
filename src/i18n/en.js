@@ -1,8 +1,9 @@
 export default {
   language: { label: "Language" },
   quality: { label: "Quality", high: "High", low: "Low" },
-  flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off" },
-  sound: { label: "Sound", toggle: "Turn the ambient sound on or off" },
+  settings: { label: "Settings", language: "Language", graphics: "Graphics", flashlight: "Flashlight", sound: "Sound" },
+  flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off", on: "On", off: "Off" },
+  sound: { label: "Sound", toggle: "Turn the ambient sound on or off", on: "On", off: "Muted" },
    intro: {
     title: "WELCOME",
     subtitle: "A presentation with a survival horror aesthetic.",

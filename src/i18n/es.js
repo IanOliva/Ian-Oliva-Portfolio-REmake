@@ -1,8 +1,9 @@
 export default {
   language: { label: "Idioma" },
   quality: { label: "Calidad", high: "Alta", low: "Baja" },
-  flashlight: { label: "Linterna", toggle: "Encender o apagar la linterna" },
-  sound: { label: "Sonido", toggle: "Activar o desactivar el sonido ambiente" },
+  settings: { label: "Ajustes", language: "Idioma", graphics: "Gráficos", flashlight: "Linterna", sound: "Sonido" },
+  flashlight: { label: "Linterna", toggle: "Encender o apagar la linterna", on: "Encendida", off: "Apagada" },
+  sound: { label: "Sonido", toggle: "Activar o desactivar el sonido ambiente", on: "Activado", off: "Silenciado" },
    intro: {
     title: "BIENVENIDO",
     subtitle: "Una presentación con una estética survival horror.",
