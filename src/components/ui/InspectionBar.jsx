@@ -13,6 +13,8 @@ import { getInspection } from "@/data/inspection";
 const InspectionBar = () => {
   const {
     inspectedObject,
+    activeSection,
+    openSection,
     inspectFocus,
     inspect,
     releaseInspect,
@@ -41,15 +43,20 @@ const InspectionBar = () => {
     if (!isOpen) return;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") exitInspection();
+      // Con una ventana abierta, Esc solo la cierra (lo hace su propio dialogo): la
+      // inspeccion sigue. Aca no se compara con `isOpen` sino con la ventana.
+      if (event.key === "Escape" && !activeSection) exitInspection();
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, exitInspection]);
+  }, [isOpen, activeSection, exitInspection]);
 
   if (!inspection) return null;
+
+  // Elemento resaltado que ademas abre una seccion al hacer clic (el expediente).
+  const focusedItem = inspection.items.find((item) => item.id === inspectFocus);
 
   return (
     <section
@@ -61,7 +68,7 @@ const InspectionBar = () => {
       </p>
 
       <ul className="flex flex-wrap justify-end gap-1.5">
-        {inspection.items.map(({ id, label, narration }) => (
+        {inspection.items.map(({ id, label, narration, opens }) => (
           <li key={id}>
             <button
               type="button"
@@ -70,7 +77,9 @@ const InspectionBar = () => {
               onMouseLeave={() => releaseInspect(id)}
               onFocus={() => inspect(id, narration)}
               onBlur={() => releaseInspect(id)}
-              onClick={() => inspect(id, narration)}
+              onClick={() =>
+                opens ? openSection(opens) : inspect(id, narration)
+              }
               className={cn(
                 "cursor-target border border-red-900/60 bg-black/80 px-3 py-1.5 font-mono text-xs uppercase backdrop-blur-sm transition",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-500",
@@ -84,6 +93,14 @@ const InspectionBar = () => {
           </li>
         ))}
       </ul>
+
+      {/* Aviso de que el clic abre algo: el hover solo comenta, no lo dice */}
+      <p
+        aria-live="polite"
+        className="min-h-4 font-mono text-[11px] tracking-wider text-stone-300 [text-shadow:0_2px_3px_rgba(0,0,0,0.95)]"
+      >
+        {focusedItem?.opens && `[${t("inspect.open")}]`}
+      </p>
 
       <button
         ref={exitButtonRef}

@@ -20,8 +20,9 @@ const LIFT_SPEED = 12; // 1/segundo
 /**
  * Foto o documento pegado en el pizarron.
  *
- * Si recibe `onInspect`, se vuelve examinable: pasar el cursor, hacer clic (o tocar) la
- * resalta y avisa; salir del cursor llama a `onRelease`. Sin `onInspect` no reacciona a nada,
+ * Si recibe `onInspect`, se vuelve examinable: pasar el cursor la resalta y avisa, y salir del
+ * cursor llama a `onRelease`. El clic (o toque) hace lo mismo salvo que haya `onSelect`, que lo
+ * reemplaza (por ejemplo para abrir una seccion). Sin `onInspect` no reacciona a nada,
  * asi no compite con el resaltado general del pizarron.
  */
 const BoardEvidence = ({
@@ -31,6 +32,7 @@ const BoardEvidence = ({
   size = [0.8, 1],
   highlighted = false,
   onInspect,
+  onSelect,
   onRelease,
 }) => {
   const texture = useTexture(image, sharpen);
@@ -74,7 +76,7 @@ const BoardEvidence = ({
         // Clic o toque: en pantallas tactiles no existe el hover.
         onClick: (event) => {
           event.stopPropagation();
-          onInspect();
+          (onSelect ?? onInspect)();
         },
       }
     : {};

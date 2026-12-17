@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { PositionalAudio } from "three";
+import { getVolume } from "@/audio/soundManager";
 import { useAudioListener } from "./useAudioListener";
 
 // Perillas de ajuste.
-const HUM_LEVEL = 0.1; // volumen base del zumbido (0 a 1)
+// El volumen base vive en audio/catalog.js (LAMP_HUM_VOLUME).
 const MAINS_HZ = 100; // la red de 50 Hz (Argentina) zumba al doble de la frecuencia
 const LOWPASS_HZ = 700;
 const REF_DISTANCE = 1.5; // hasta aca no atenua; despues baja con la distancia
@@ -81,7 +82,7 @@ const LampHum = ({ lightRef, baseIntensity }) => {
     const ratio = Math.min(MAX_LEVEL_RATIO, light.intensity / baseIntensity);
 
     output.gain.setTargetAtTime(
-      HUM_LEVEL * ratio,
+      getVolume("lampHum") * ratio,
       listener.context.currentTime,
       GAIN_SMOOTHING,
     );

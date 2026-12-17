@@ -49,6 +49,45 @@ const untrack = (id, element) => {
   playing.get(id)?.delete(element);
 };
 
+// --- Fundidos --------------------------------------------------------------------------
+//
+// Con setInterval (no requestAnimationFrame): rAF se detiene en pestanas en segundo plano y
+// un fundido de salida quedaria colgado con el sonido a medio volumen.
+
+const FADE_TICK_MS = 40;
+
+// elemento -> id del intervalo del fundido en curso
+const fades = new Map();
+
+const cancelFade = (element) => {
+  const timer = fades.get(element);
+
+  if (timer !== undefined) {
+    clearInterval(timer);
+    fades.delete(element);
+  }
+};
+
+const fadeVolume = (element, to, ms, onDone) => {
+  cancelFade(element);
+
+  const from = element.volume;
+  const startedAt = Date.now();
+
+  const timer = setInterval(() => {
+    const progress = Math.min(1, (Date.now() - startedAt) / ms);
+
+    element.volume = clamp01(from + (to - from) * progress);
+
+    if (progress >= 1) {
+      cancelFade(element);
+      onDone?.();
+    }
+  }, FADE_TICK_MS);
+
+  fades.set(element, timer);
+};
+
 /** Volumen final (0-1) de un sonido: general x canal x propio. */
 export const getVolume = (id) => {
   const sound = SOUNDS[id];
@@ -106,32 +145,45 @@ export const preloadSounds = (ids) => {
 
 /**
  * Reproduce un sonido del catalogo.
+ *
  * @param {string} id
- * @param {{ volume?: number }} [options]  volume reemplaza el volumen final (0-1)
+ * @param {{ volume?: number, fadeIn?: number }} [options]
+ *   volume  reemplaza el volumen final (0-1)
+ *   fadeIn  milisegundos de fundido de entrada (por defecto, el del catalogo)
+ * @returns {Promise<boolean>} false solo si el navegador no dejo reproducir (por ejemplo
+ *   autoplay bloqueado): ver playWhenAllowed. Nunca rechaza.
  */
 export const playSound = (id, options = {}) => {
   const sound = SOUNDS[id];
 
   if (!sound) {
     warnUnknown(id);
-    return;
+    return Promise.resolve(true);
   }
 
   // Sonido sintetizado: lo reproduce su propio componente.
-  if (!sound.src) return;
+  if (!sound.src) return Promise.resolve(true);
 
-  // Silenciado: los efectos no se disparan; la musica si arranca (en mute) para que al
-  // reactivar el sonido siga por donde iba, en vez de quedar sin empezar.
-  if (muted && sound.channel !== "music") return;
+  // Silenciado: los efectos cortos no se disparan. Los largos (musica o en bucle) si
+  // arrancan, en mute, para que al reactivar el sonido sigan por donde iban.
+  const isLong = Boolean(sound.loop) || sound.channel === "music";
+
+  if (muted && !isLong) return Promise.resolve(true);
 
   try {
     const base = getBaseElement(id, sound);
     const isBusy = !base.paused && !base.ended;
     const element = sound.overlap && isBusy ? base.cloneNode() : base;
 
+    // Un fundido de salida pendiente pausaria este mismo elemento: se cancela.
+    cancelFade(element);
+
+    const volume = clamp01(options.volume ?? getVolume(id));
+    const fadeIn = options.fadeIn ?? sound.fadeIn ?? 0;
+
     element.loop = Boolean(sound.loop);
-    element.volume = clamp01(options.volume ?? getVolume(id));
     element.muted = muted;
+    element.volume = fadeIn > 0 ? 0 : volume;
 
     if (element === base) {
       element.currentTime = 0;
@@ -143,27 +195,86 @@ export const playSound = (id, options = {}) => {
 
     track(id, element);
 
-    Promise.resolve(element.play()).catch(() => {
-      // Autoplay bloqueado o archivo no disponible: el sonido es un adorno.
-      untrack(id, element);
-    });
+    return Promise.resolve(element.play())
+      .then(() => {
+        if (fadeIn > 0) fadeVolume(element, volume, fadeIn);
+
+        return true;
+      })
+      .catch(() => {
+        // Autoplay bloqueado o archivo no disponible: el sonido es un adorno.
+        untrack(id, element);
+
+        return false;
+      });
   } catch {
-    // Ver nota anterior.
+    return Promise.resolve(false);
   }
 };
 
-/** Detiene un sonido (todas sus reproducciones) y lo deja al principio. */
-export const stopSound = (id) => {
-  playing.get(id)?.forEach((element) => {
-    try {
-      element.pause();
-      element.currentTime = 0;
-    } catch {
-      // El elemento ya no es valido: nada que detener.
-    }
+/**
+ * Reproduce un sonido apenas el navegador lo permita. Si el autoplay esta bloqueado (nadie
+ * interactuo todavia con la pagina), reintenta en el primer clic, toque o tecla.
+ *
+ * @returns {() => void} cancela el intento (por ejemplo al desmontar el componente)
+ */
+export const playWhenAllowed = (id, options = {}) => {
+  let cancelled = false;
+  let removeListeners = () => {};
+
+  playSound(id, options).then((started) => {
+    if (cancelled || started || typeof window === "undefined") return;
+
+    const retry = () => {
+      removeListeners();
+
+      if (!cancelled) playSound(id, options);
+    };
+
+    const events = ["pointerdown", "keydown"];
+
+    events.forEach((name) => window.addEventListener(name, retry));
+    removeListeners = () =>
+      events.forEach((name) => window.removeEventListener(name, retry));
   });
 
+  return () => {
+    cancelled = true;
+    removeListeners();
+  };
+};
+
+/**
+ * Detiene un sonido (todas sus reproducciones) y lo deja al principio.
+ * @param {{ fadeOut?: number }} [options]  fadeOut: milisegundos de fundido de salida
+ *   (por defecto, el del catalogo)
+ */
+export const stopSound = (id, options = {}) => {
+  const elements = playing.get(id);
+
+  if (!elements) return;
+
+  const fadeOut = options.fadeOut ?? SOUNDS[id]?.fadeOut ?? 0;
+
   playing.delete(id);
+
+  elements.forEach((element) => {
+    const finish = () => {
+      try {
+        element.pause();
+        element.currentTime = 0;
+      } catch {
+        // El elemento ya no es valido: nada que detener.
+      }
+    };
+
+    if (fadeOut > 0 && !element.paused) {
+      fadeVolume(element, 0, fadeOut, finish);
+    } else {
+      cancelFade(element);
+      finish();
+    }
+  });
 };
 
 // --- Silencio global ------------------------------------------------------------------

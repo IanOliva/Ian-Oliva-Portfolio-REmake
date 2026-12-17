@@ -7,6 +7,7 @@ import FuzzyText from "../misc/FuzzyText";
 import LightRays from "../misc/LightRays";
 import LoadingBar from "@/components/ui/LoadingBar.jsx";
 import LanguageSelector from "@/components/ui/LanguageSelector";
+import { playWhenAllowed, preloadSounds, stopSound } from "@/audio/soundManager";
 
 const FADE_OUT_MS = 500;
 
@@ -44,10 +45,35 @@ const IntroScreen = ({ onContinue }) => {
     };
   }, []);
 
+  // La intro suena mientras se ve esta pantalla. Si el navegador bloquea el autoplay (nadie
+  // interactuo todavia), arranca en el primer clic o tecla. Al continuar (o al desmontarse)
+  // se apaga con fundido: los tiempos estan en audio/catalog.js.
+  const cancelIntroRef = useRef(null);
+
+  useEffect(() => {
+    cancelIntroRef.current = playWhenAllowed("intro");
+
+    return () => {
+      cancelIntroRef.current?.();
+      stopSound("intro");
+    };
+  }, []);
+
+  // Con la escena ya cargada, el visitante queda leyendo esta pantalla: es buen momento para
+  // ir bajando el ambient (pesa varios MB) sin competir con la carga de los modelos.
+  useEffect(() => {
+    if (isReady) preloadSounds(["ambient"]);
+  }, [isReady]);
+
   const handleContinue = () => {
     if (!isReady || entering || hasError) return;
 
     setEntering(true);
+
+    // Corta la intro (y cancela un reintento pendiente) antes de que entre el ambient.
+    cancelIntroRef.current?.();
+    stopSound("intro");
+
     onContinue?.();
 
     timeoutRef.current = setTimeout(() => {

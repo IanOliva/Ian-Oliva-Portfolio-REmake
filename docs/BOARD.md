@@ -22,4 +22,30 @@ La chinche se crea sola en cada extremo.
 ## Ajustes
 - Tamano de las chinches: prop `scale` de `BoardPin` (por defecto 6).
 - Color/grosor de los hilos: props de `BoardLine`.
-- Lugar libre: abajo a la izquierda (~ x -1.2, y -0.7), pensado para una nota (ver props narrativos).
+- Lugar libre: arriba a la derecha (~ x 1.7, y 1.2) y abajo al centro (~ x 0, y -1).
+
+## El expediente ("Sobre mi")
+
+El papel de abajo a la izquierda, atado con hilo rojo al retrato, abre la seccion "Sobre mi" al
+hacer clic (o desde su boton en la barra). Al cerrar la ventana se vuelve a la inspeccion del
+pizarron; la camara solo regresa con "Volver" / Esc. En `boardLayout.js` es el item con
+`opens: "about"`: cualquier item puede abrir una seccion con ese campo. Su imagen sale de
+`scripts/generate-board-dossier.py`.
+
+## Inspeccion (el pizarron ya no abre "Sobre mi" solo)
+
+Al seleccionar el pizarron la camara se posiciona enfrente y **no se abre ninguna ventana**:
+se puede examinar cada elemento. Llegar cuenta como visita (para abrir la puerta del final).
+
+- **Hover / clic / toque** sobre una foto: se aclara y se despega un poco, y el personaje la
+  comenta. La linterna sigue al cursor (en otras secciones apunta al centro).
+- **Barra inferior derecha**: un boton por elemento (teclado, tactil, lector de pantalla) y
+  "Volver (Esc)" para soltar el pizarron y que la camara regrese.
+- **Textos**: `narrator.board.<id>` en `src/i18n/es.js` y `en.js` (mas `arrive` al llegar).
+  Cada foto nueva en `BOARD_ITEMS` necesita su texto `narrator.board.<id>` y su etiqueta
+  `inspect.items.<id>` en los dos idiomas.
+- **Datos**: `src/data/inspection.js` define que objetos se inspeccionan (hoy solo `about`).
+
+`AboutSection` (el contenido de "Sobre mi") sigue en el proyecto pero ya no se abre desde
+ningun lado. Para reconectarlo, por ejemplo al hacer clic en el retrato, habria que llamar a
+`openSection("about")` desde un elemento del pizarron.

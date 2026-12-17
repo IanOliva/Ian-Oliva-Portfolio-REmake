@@ -18,17 +18,6 @@ const prefersFinePointer = () =>
   typeof window !== "undefined" &&
   Boolean(window.matchMedia?.("(pointer: fine)").matches);
 
-const SOUND_STORAGE_KEY = "portfolio-sound";
-
-// El sonido ambiente arranca activo salvo que el visitante lo haya silenciado antes.
-const loadSoundPreference = () => {
-  try {
-    return localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-};
-
 // Cuánto tiempo queda en pantalla un mensaje del personaje.
 const NARRATION_MS = 3500;
 
@@ -83,18 +72,6 @@ export const PortfolioProvider = ({ children }) => {
   const [flashlightOn, setFlashlightOn] = useState(prefersFinePointer);
 
   const toggleFlashlight = () => setFlashlightOn((current) => !current);
-
-  const [soundOn, setSoundOn] = useState(loadSoundPreference);
-
-  const toggleSound = () => setSoundOn((current) => !current);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SOUND_STORAGE_KEY, soundOn ? "on" : "off");
-    } catch {
-      // Sin almacenamiento la preferencia vale solo para esta visita.
-    }
-  }, [soundOn]);
 
   const [sessionStart] = useState(loadSessionStart);
 
@@ -155,6 +132,11 @@ export const PortfolioProvider = ({ children }) => {
 
   const closeSection = () => {
     setActiveSection(null);
+
+    // Si la ventana se abrio desde un objeto inspeccionado (el expediente del pizarron), se
+    // vuelve a esa inspeccion: la camara solo regresa al salir de ella (exitInspection).
+    if (inspectedObject) return;
+
     setIsReturning(true);
   };
 
@@ -246,9 +228,6 @@ export const PortfolioProvider = ({ children }) => {
 
         flashlightOn,
         toggleFlashlight,
-
-        soundOn,
-        toggleSound,
 
         isBusy,
         isSectionLocked,

@@ -61,18 +61,21 @@ export default {
       cudi: "Un edificio con las letras CUDI. La foto está fechada en 2021.",
       utn: "Una fachada clásica, con árboles en la vereda. Anotaron 2024.",
       jala: "Letras enormes: Jalasoft. 2026. La más reciente de todas.",
+      dossier: "Un expediente atado a esa cara con hilo rojo. Haz clic para abrirlo.",
     },
   },
   inspect: {
     label: "Examinar el tablero",
     title: "EXAMINANDO",
     exit: "Volver",
+    open: "Clic para abrir",
     items: {
       ian: "Retrato",
       map: "Mapa",
       cudi: "Polaroid 2021",
       utn: "Polaroid 2024",
       jala: "Polaroid 2026",
+      dossier: "Expediente",
     },
   },
   // Contenido de cada sección. Las llaves {así} marcan texto resaltado.

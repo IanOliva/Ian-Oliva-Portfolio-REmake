@@ -19,6 +19,7 @@ import argentinaMap from "@/assets/textures/arg_map.webp";
 import cudiPolaroid from "@/assets/textures/board/cudi_polaroid.webp";
 import utnPolaroid from "@/assets/textures/board/utn_polaroid.webp";
 import jalaPolaroid from "@/assets/textures/board/jala_polaroid.webp";
+import dossierImage from "@/assets/textures/board/dossier.webp";
 
 // Nombre de imagen (el de data/boardLayout.js) -> archivo.
 const IMAGES = {
@@ -27,6 +28,7 @@ const IMAGES = {
   cudi: cudiPolaroid,
   utn: utnPolaroid,
   jala: jalaPolaroid,
+  dossier: dossierImage,
 };
 
 // id de cada foto -> frase del personaje al examinarla (data/inspection.js).
@@ -41,8 +43,14 @@ const PINS = resolvePins();
 Object.values(IMAGES).forEach((url) => useTexture.preload(url));
 
 const Board = () => {
-  const { navigateToObject, inspectedObject, inspectFocus, inspect, releaseInspect } =
-    usePortfolio();
+  const {
+    navigateToObject,
+    openSection,
+    inspectedObject,
+    inspectFocus,
+    inspect,
+    releaseInspect,
+  } = usePortfolio();
 
   // Con la camara enfrente (sin modal), cada foto se puede examinar.
   const isInspecting = inspectedObject === "about";
@@ -69,6 +77,7 @@ const Board = () => {
           onInspect={
             isInspecting ? () => inspect(item.id, NARRATIONS[item.id]) : undefined
           }
+          onSelect={item.opens ? () => openSection(item.opens) : undefined}
           onRelease={() => releaseInspect(item.id)}
         />
       ))}

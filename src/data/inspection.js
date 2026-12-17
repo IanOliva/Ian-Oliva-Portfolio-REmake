@@ -12,6 +12,7 @@ import { BOARD_ITEMS } from "./boardLayout";
  *                id         el mismo id que usa el objeto 3D
  *                label      nombre corto para el boton de la barra (clave i18n)
  *                narration  lo que dice el personaje (clave i18n)
+ *                opens      (opcional) seccion que abre el clic; sin esto el clic solo comenta
  *
  * Para sumar otro objeto inspeccionable: agregarlo aca y hacer que su componente 3D llame a
  * inspect(id, narration) / releaseInspect(id) (ver Board.jsx y BoardEvidence.jsx).
@@ -19,8 +20,9 @@ import { BOARD_ITEMS } from "./boardLayout";
 export const INSPECTIONS = {
   about: {
     arrival: "narrator.board.arrive",
-    items: BOARD_ITEMS.map(({ id }) => ({
+    items: BOARD_ITEMS.map(({ id, opens }) => ({
       id,
+      opens,
       label: `inspect.items.${id}`,
       narration: `narrator.board.${id}`,
     })),

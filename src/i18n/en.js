@@ -59,18 +59,21 @@ export default {
       cudi: "A building with the letters CUDI. The photo is dated 2021.",
       utn: "A classic façade, with trees along the sidewalk. Marked 2024.",
       jala: "Huge letters: Jalasoft. 2026. The most recent one of them all.",
+      dossier: "A file tied to that face with red string. Click to open it.",
     },
   },
   inspect: {
     label: "Examine the board",
     title: "EXAMINING",
     exit: "Back",
+    open: "Click to open",
     items: {
       ian: "Portrait",
       map: "Map",
       cudi: "Polaroid 2021",
       utn: "Polaroid 2024",
       jala: "Polaroid 2026",
+      dossier: "File",
     },
   },
   // Section content. Curly braces {like this} mark highlighted text.

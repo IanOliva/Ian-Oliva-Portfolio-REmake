@@ -1,8 +1,8 @@
 import { useEffect } from "react";
+import { getVolume } from "@/audio/soundManager";
 import { useAudioListener } from "./useAudioListener";
 
-// Ajustes del ambiente. TONE_LEVEL es la "perilla" de volumen (0 a 1).
-const TONE_LEVEL = 1;
+// El volumen vive en audio/catalog.js (ROOM_TONE_VOLUME).
 const NOISE_SECONDS = 8;
 const LOWPASS_HZ = 180;
 const EDGE_FADE_SAMPLES = 4096;
@@ -52,7 +52,7 @@ const RoomTone = () => {
     lowpass.frequency.value = LOWPASS_HZ;
 
     const gain = context.createGain();
-    gain.gain.value = TONE_LEVEL;
+    gain.gain.value = getVolume("roomTone");
 
     source.connect(lowpass).connect(gain).connect(listener.getInput());
     source.start();

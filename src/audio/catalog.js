@@ -27,7 +27,11 @@ export const CHANNEL_VOLUME = {
 export const UI_CLICK_VOLUME = 0.1;
 export const THEME_GLITCH_VOLUME = 1.0;
 export const DOOR_LOCKED_VOLUME = 0.3;
-export const SOUNDTRACK_VOLUME = 0.05;
+export const SOUNDTRACK_VOLUME = 0.05; // sitio clasico (/classic)
+// Pantalla de bienvenida de la sala (public/sounds/intro.mp3): suena hasta pulsar Continuar.
+export const INTRO_VOLUME = 0.3;
+// Sala 3D (public/sounds/ambient.mp3): bucle de fondo que arranca al pulsar Continuar.
+export const AMBIENT_VOLUME = 0.25;
 // Sonido de cada objeto de la sala al interactuar (ver audio/objectSounds.js).
 export const COMPUTER_INTERACT_VOLUME = 0.5;
 export const BOARD_INTERACT_VOLUME = 0.5;
@@ -35,8 +39,8 @@ export const CABINET_INTERACT_VOLUME = 0.5;
 export const PHONE_INTERACT_VOLUME = 0.5;
 export const DOOR_OPEN_VOLUME = 0.5;
 
-export const ROOM_TONE_VOLUME = 0.22;
-export const LAMP_HUM_VOLUME = 0.5;
+export const ROOM_TONE_VOLUME = 1; // afinado a oido (antes 0.22)
+export const LAMP_HUM_VOLUME = 0.1; // afinado a oido (antes 0.5)
 
 // --- Definiciones ------------------------------------------------------------------
 //
@@ -46,6 +50,8 @@ export const LAMP_HUM_VOLUME = 0.5;
 //   volume   volumen propio (constante de arriba).
 //   loop     true para repetirse hasta que se llame stopSound().
 //   overlap  true para permitir varias reproducciones simultaneas (clics rapidos).
+//   fadeIn / fadeOut  milisegundos de fundido al empezar / al detener con stopSound().
+//            Para sonidos largos: un corte seco al cambiar de pantalla se oye mal.
 
 export const SOUNDS = {
   uiClick: {
@@ -67,6 +73,21 @@ export const SOUNDS = {
     src: "/sounds/soundtrack.mp3",
     channel: "music",
     volume: SOUNDTRACK_VOLUME,
+  },
+  intro: {
+    src: "/sounds/intro.mp3",
+    channel: "music",
+    volume: INTRO_VOLUME,
+    fadeIn: 800,
+    fadeOut: 800,
+  },
+  ambient: {
+    src: "/sounds/ambient.mp3",
+    channel: "ambient",
+    volume: AMBIENT_VOLUME,
+    loop: true,
+    fadeIn: 2500,
+    fadeOut: 1500,
   },
 
   // Objetos de la sala. Los archivos van en public/sounds/objects/ (ver docs/AUDIO.md).

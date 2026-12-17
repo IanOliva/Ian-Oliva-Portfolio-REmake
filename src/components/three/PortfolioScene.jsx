@@ -17,7 +17,7 @@ import NarratorMessage from "../ui/NarratorMessage";
 import EndingOverlay from "../ui/EndingOverlay";
 import Vignette from "../ui/Vignette";
 import { useQuality } from "@/context/useQuality";
-import { preloadSounds } from "@/audio/soundManager";
+import { playWhenAllowed, preloadSounds, stopSound } from "@/audio/soundManager";
 import { getObjectSoundIds } from "@/audio/objectSounds";
 
 // El post-procesado se descarga aparte: en calidad baja ni siquiera se pide al servidor.
@@ -38,6 +38,22 @@ const PortfolioScene = () => {
   const declines = useRef(0);
 
   const dpr = Math.min(adaptiveDpr, settings.maxDpr);
+
+  // El ambiente arranca cuando el visitante pulsa "Continuar" en la intro (ese clic ya es un
+  // gesto, asi que el navegador lo deja sonar) y se apaga con fundido al salir de la sala.
+  const cancelAmbient = useRef(null);
+
+  const startAmbient = () => {
+    cancelAmbient.current = playWhenAllowed("ambient");
+  };
+
+  useEffect(
+    () => () => {
+      cancelAmbient.current?.();
+      stopSound("ambient");
+    },
+    [],
+  );
 
   // Pide los sonidos de la sala con anticipacion: el primer clic no tiene demora.
   useEffect(() => {
@@ -105,7 +121,7 @@ const PortfolioScene = () => {
       <Vignette />
 
        {/* UI HTML por encima del Canvas */}
-      <IntroScreen/>
+      <IntroScreen onContinue={startAmbient} />
       <RoomNavbar />
       <LanguageSelector />
       <SceneSettings />
