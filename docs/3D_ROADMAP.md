@@ -12,7 +12,7 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
 
 ## Hecho en la segunda tanda
 - Modo de calidad Alta/Baja (`lib/quality.js`, `QualityProvider`): autodeteccion, eleccion
-  guardada, baja sola si la escena no sostiene los fps. Selector en `SceneSettings`.
+  guardada, baja sola si la escena no sostiene los fps. Se cambia desde el panel de Ajustes (`SettingsPanel`).
 - Linterna (`Flashlight.jsx`): sigue al cursor, se apunta al centro en secciones, tecla F y
   boton, apagada por defecto en tactil. `FLASHLIGHT_DIM` en `RoomLights.jsx` regula la oscuridad.
 
@@ -21,6 +21,15 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
   aberracion cromatica minima y ToneMapping ACES explicito. Requiere `@react-three/postprocessing`.
 - Audio espacial sintetizado (sin archivos): tono de fondo (`RoomTone`) y zumbido posicional
   de la lampara que baja con el parpadeo (`LampHum`). Boton de sonido y preferencia guardada.
+
+## Hecho en la undecima tanda
+- Lint: `usePortfolio` y el objeto de contexto salen de `PortfolioContext.jsx` (que solo exporta el
+  proveedor); `BoardLight` copia las refs dentro del efecto.
+
+## Hecho en la decima tanda
+- Panel de Ajustes (idioma, graficos, linterna y sonido) como elemento de la barra de navegacion y
+  como opcion de la pantalla de bienvenida (`SettingsPanel`, `WelcomeSettings`). El atajo F de la
+  linterna vive en `useFlashlightShortcut` (siempre montado), no en el panel.
 
 ## Hecho en la novena tanda
 - Expediente de "Sobre mi" en el pizarron; intro en la pantalla de bienvenida y ambient al pulsar "Continuar".
@@ -68,6 +77,9 @@ Medirlo con `<Stats />` de drei y `renderer.info` (`gl.info.render.calls`).
       (y no actua al escribir en el formulario), el cuarto sigue siendo legible
 - [ ] Post-procesado: la imagen no se ve mas lavada ni mas oscura que antes (ToneMapping);
       en Baja no se descarga el chunk; con reduced-motion no hay grano
+- [ ] Ajustes: aparece al final de la barra y en la bienvenida; idioma, graficos, linterna y sonido
+      cambian al instante; Esc o un clic afuera cierran el panel (Esc no sale ademas de la
+      inspeccion); F sigue funcionando con el panel cerrado; el panel no queda recortado por la barra
 - [ ] Expediente: aparece debajo del mapa, atado al retrato; clic abre "Sobre mi"; al cerrar se
       sigue en el pizarron; Esc con la ventana abierta solo la cierra
 - [ ] Intro en la pantalla de bienvenida (o al primer clic si el navegador bloquea el autoplay);

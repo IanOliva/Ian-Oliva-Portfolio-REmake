@@ -41,7 +41,7 @@ Si el id no existe, en desarrollo se avisa por consola y no pasa nada mas.
 
 ## Silencio
 
-El boton "Sonido" (escena 3D) llama a `toggleMuted()` y silencia todo: efectos, musica y
+El interruptor "Sonido" del panel de Ajustes (barra de navegacion y pantalla de bienvenida) llama a `toggleMuted()` y silencia todo: efectos, musica y
 ambiente. Se guarda en `localStorage` (`portfolio-sound`). Los efectos no se disparan en
 silencio; la musica arranca muteada para continuar donde iba al reactivar.
 
@@ -110,6 +110,6 @@ Conviene mp3 cortos (1-3 s), recortados sin silencio al inicio, y normalizados d
 
 ## Pendiente
 - El Home no tiene boton de sonido propio: respeta el silencio guardado, pero solo se cambia
-  desde la escena 3D.
+  desde el panel de Ajustes de la sala.
 - Los sonidos de objetos son planos (no posicionales). Si se quiere que se oigan desde el
   lugar del objeto, hace falta un componente con `PositionalAudio`, como `LampHum`.
