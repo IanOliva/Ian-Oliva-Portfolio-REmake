@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 
 const CAMERA_POSITIONS = {
   hero: {

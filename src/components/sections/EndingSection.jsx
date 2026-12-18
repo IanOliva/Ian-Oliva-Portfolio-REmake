@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useLanguage } from "@/context/useLanguage";
 import { formatElapsed } from "@/lib/formatTime";
 

@@ -1,5 +1,5 @@
 import { useId, useRef } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useLanguage } from "@/context/useLanguage";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import AboutSection from "@/components/sections/AboutSection";

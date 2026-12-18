@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useQuality } from "@/context/useQuality";
 import { useHorrorFlicker } from "./hooks/useHorrorFlicker";
 import { FLASHLIGHT_ANGLE, flashlightState } from "./flashlightState";

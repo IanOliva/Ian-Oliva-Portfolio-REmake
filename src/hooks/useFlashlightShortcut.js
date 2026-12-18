@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 
 export const FLASHLIGHT_SHORTCUT_KEY = "f";
 

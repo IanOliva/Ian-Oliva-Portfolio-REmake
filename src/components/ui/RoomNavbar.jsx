@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import Hud from "@/components/misc/healthHud.jsx";
 import ThemeToggle from "@/components/misc/ThemeToggle.jsx";
 import { useLanguage } from "@/context/useLanguage";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { playSound } from "@/audio/soundManager";
 import { useDismiss } from "@/hooks/useDismiss";
 import SettingsPanel from "./SettingsPanel";

@@ -1,4 +1,4 @@
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useLanguage } from "@/context/useLanguage";
 
 // Frases cortas del personaje, como el texto suelto de un survival horror:

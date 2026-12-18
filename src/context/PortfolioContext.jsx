@@ -1,13 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FINAL_SECTION, REQUIRED_SECTIONS } from "@/data/exploration";
 import { playObjectSound } from "@/audio/objectSounds";
+import { PortfolioContext } from "./PortfolioContextObject";
 import {
   INSPECTION_NARRATION_MS,
   getInspection,
   isInspectable,
 } from "@/data/inspection";
-
-const PortfolioContext = createContext(null);
 
 const VISITED_STORAGE_KEY = "portfolio-visited-sections";
 const SESSION_START_KEY = "portfolio-session-start";
@@ -242,14 +241,4 @@ export const PortfolioProvider = ({ children }) => {
       {children}
     </PortfolioContext.Provider>
   );
-};
-
-export const usePortfolio = () => {
-  const context = useContext(PortfolioContext);
-
-  if (!context) {
-    throw new Error("usePortfolio must be used inside PortfolioProvider");
-  }
-
-  return context;
 };

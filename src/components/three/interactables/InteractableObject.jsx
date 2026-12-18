@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 
 const HOVER_EMISSIVE_COLOR = "#555454";
 const HOVER_BASE_INTENSITY = 0.08;

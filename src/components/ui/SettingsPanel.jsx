@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/useLanguage";
 import { useQuality } from "@/context/useQuality";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useSound } from "@/audio/useSound";
 import { QUALITY_LEVELS } from "@/lib/quality";
 import { FLASHLIGHT_SHORTCUT_KEY } from "@/hooks/useFlashlightShortcut";

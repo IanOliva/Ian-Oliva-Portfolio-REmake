@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/useLanguage";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 
 const SHORTCUT_KEY = "f";
 
