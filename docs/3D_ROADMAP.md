@@ -22,6 +22,12 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
 - Audio espacial sintetizado (sin archivos): tono de fondo (`RoomTone`) y zumbido posicional
   de la lampara que baja con el parpadeo (`LampHum`). Boton de sonido y preferencia guardada.
 
+## Hecho en la duodecima tanda
+- Limpieza de codigo muerto: se borran `SceneSettings`, `QualityToggle`, `FlashlightToggle`,
+  `SoundToggle` (reemplazados por `SettingsPanel`) y `LoadingScreen` (reemplazada por `IntroScreen`).
+- Arreglo de i18n: la puerta se leia en espanol con el sitio en ingles; es y en tienen las mismas claves.
+- Tests automaticos con Vitest (`npm test`, ver `docs/TESTING.md`).
+
 ## Hecho en la undecima tanda
 - Lint: `usePortfolio` y el objeto de contexto salen de `PortfolioContext.jsx` (que solo exporta el
   proveedor); `BoardLight` copia las refs dentro del efecto.
@@ -47,11 +53,16 @@ Cada punto es un commit (o una serie corta) con alcance cerrado.
   Ver `docs/AUDIO.md`.
 
 ## Siguiente (alcance: mejorar la sala actual; sin sala nueva ni cambios de camara)
-1. **Props narrativos y textos del narrador** (propuesta en revision), objetos que reaccionan
-   (el telefono suena, el pizarron cambia).
-2. **Conseguir los mp3 de los objetos** y copiarlos a `public/sounds/objects/` (ver
-   `docs/AUDIO.md`): el sistema ya esta cableado, solo faltan los archivos.
-3. **Compresion de modelos**: `gltf-transform optimize` con Draco/Meshopt y KTX2.
+1. **Props narrativos y textos del narrador.** Tono decidido: **estilo Silent Hill** (intimo y
+   psicologico: frases cortas, perdida, culpa, lo que no se dice). Faltan elegir los props
+   (notas, calendario, marcas en la pared, polaroids...) y que datos reales esconder en ellos.
+2. **Objetos que reaccionan**: el telefono suena hasta que se revisa (necesita un mp3 de timbre en
+   bucle), el pizarron cambia una vez visitado.
+3. **Peso de carga**: `ambient.mp3` pesa ~9 MB (ver comando de `ffmpeg` en `docs/AUDIO.md`) y los
+   modelos se pueden comprimir con `gltf-transform` (Draco/Meshopt).
+4. **Sonido posicional por objeto** (que cada sonido salga de su lugar, como el zumbido de la lampara).
+5. **Inspeccion en otros objetos**: el mecanismo del pizarron (`data/inspection.js`) es generico.
+6. **Detalles**: imagen faltante `public/projects/fakegram.png` (ver el TODO en `data/projects.js`).
 
 ## Presupuesto de rendimiento sugerido
 | Metrica | Objetivo |
