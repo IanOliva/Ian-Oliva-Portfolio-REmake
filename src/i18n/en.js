@@ -18,8 +18,6 @@ export default {
     about: "About me",
     projects: "Projects",
     contact: "Contact",
-    ending: "Open the door",
-    endingLocked: "Examine the door",
   },
 
   objects: {
@@ -27,7 +25,8 @@ export default {
     about: "Read about me",
     projects: "See my projects",
     contact: "Get in touch",
-    links: "View my links",
+    ending: "Open the door",
+    endingLocked: "Examine the door",
   },
   // Título del modal. La clave es la sección activa.
   sections: {
