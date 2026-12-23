@@ -53,13 +53,13 @@ export default {
   narrator: {
     locked: "I can't go this way yet.",
     board: {
-      arrive: "Someone put this board together. Every photo seems to hide something.",
-      ian: "That face looks familiar. Someone circled it in red ink.",
-      map: "It seems to be Argentina. The red circle lands near Buenos Aires.",
-      cudi: "A building with the letters CUDI. The photo is dated 2021.",
-      utn: "A classic façade, with trees along the sidewalk. Marked 2024.",
-      jala: "Huge letters: Jalasoft. 2026. The most recent one of them all.",
-      dossier: "A file tied to that face with red string. Click to open it.",
+      arrive: "It seems someone is interested in him.",
+      ian: "He has been marked, as if they feared forgetting his face.",
+      map: "Argentina... Another crown of glory?",
+      cudi: "CUDI, 2021. His beginning. Back then he did not know what he was looking for...",
+      utn: "UTN, 2024. The façade looks the same, but since he passed through, much has changed.",
+      jala: "Jalasoft, 2026. The most recent photo. Maybe he is there.",
+      dossier: "A file with his name on it. Someone has been taking notes on him.",
     },
   },
   inspect: {

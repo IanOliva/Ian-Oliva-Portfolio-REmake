@@ -56,13 +56,13 @@ export default {
   narrator: {
     locked: "Aún no puedo ir por aquí.",
     board: {
-      arrive: "Alguien armó este tablero. Cada foto parece esconder algo.",
-      ian: "Esa cara me resulta familiar. Alguien la rodeó con tinta roja.",
-      map: "Al parecer es de Argentina. El círculo rojo cae cerca de Buenos Aires.",
-      cudi: "Un edificio con las letras CUDI. La foto está fechada en 2021.",
-      utn: "Una fachada clásica, con árboles en la vereda. Anotaron 2024.",
-      jala: "Letras enormes: Jalasoft. 2026. La más reciente de todas.",
-      dossier: "Un expediente atado a esa cara con hilo rojo. Haz clic para abrirlo.",
+      arrive: "Al parecer, alguien está interesado en él.",
+      ian: "Ha sido marcado, como si temieran olvidar su cara.",
+      map: "Argentina... ¿Otra coronación de gloria?",
+      cudi: "CUDI, 2021. Su comienzo. Aquí aún no sabía lo que buscaba...",
+      utn: "UTN, 2024. La fachada sigue igual, pero tras su paso ha sufrido grandes cambios.",
+      jala: "Jalasoft, 2026. La foto más reciente. Quizás esté ahí.",
+      dossier: "Un expediente con su nombre. Alguien tomó notas sobre él.",
     },
   },
   inspect: {
