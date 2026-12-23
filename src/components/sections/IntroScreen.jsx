@@ -6,7 +6,8 @@ import { useDialog } from "@/hooks/useDialog";
 import FuzzyText from "../misc/FuzzyText";
 import LightRays from "../misc/LightRays";
 import LoadingBar from "@/components/ui/LoadingBar.jsx";
-import LanguageSelector from "@/components/ui/LanguageSelector";
+import WelcomeSettings from "@/components/ui/WelcomeSettings";
+import { playWhenAllowed, preloadSounds, stopSound } from "@/audio/soundManager";
 
 const FADE_OUT_MS = 500;
 
@@ -44,10 +45,35 @@ const IntroScreen = ({ onContinue }) => {
     };
   }, []);
 
+  // La intro suena mientras se ve esta pantalla. Si el navegador bloquea el autoplay (nadie
+  // interactuo todavia), arranca en el primer clic o tecla. Al continuar (o al desmontarse)
+  // se apaga con fundido: los tiempos estan en audio/catalog.js.
+  const cancelIntroRef = useRef(null);
+
+  useEffect(() => {
+    cancelIntroRef.current = playWhenAllowed("intro");
+
+    return () => {
+      cancelIntroRef.current?.();
+      stopSound("intro");
+    };
+  }, []);
+
+  // Con la escena ya cargada, el visitante queda leyendo esta pantalla: es buen momento para
+  // ir bajando el ambient (pesa varios MB) sin competir con la carga de los modelos.
+  useEffect(() => {
+    if (isReady) preloadSounds(["ambient"]);
+  }, [isReady]);
+
   const handleContinue = () => {
     if (!isReady || entering || hasError) return;
 
     setEntering(true);
+
+    // Corta la intro (y cancela un reintento pendiente) antes de que entre el ambient.
+    cancelIntroRef.current?.();
+    stopSound("intro");
+
     onContinue?.();
 
     timeoutRef.current = setTimeout(() => {
@@ -94,9 +120,6 @@ const IntroScreen = ({ onContinue }) => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.85)_100%)]"
       />
-
-      {/* El selector de idioma tiene que estar dentro de la intro para poder usarse */}
-      <LanguageSelector />
 
       {/* Contenido principal */}
       <div className="relative z-10 flex w-full max-w-lg flex-col items-center font-typewriter">
@@ -164,6 +187,9 @@ const IntroScreen = ({ onContinue }) => {
             </>
           )}
         </div>
+
+        {/* Idioma, graficos y linterna: dentro de la intro para poder usarse (es un dialogo modal) */}
+        <WelcomeSettings />
       </div>
     </div>
   );

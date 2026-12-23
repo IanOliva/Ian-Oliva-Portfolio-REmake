@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import { AudioListener } from "three";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { useSoundMuted } from "@/audio/useSound";
 import { AudioListenerContext } from "./AudioListenerContext";
 
 /**
@@ -12,11 +12,11 @@ import { AudioListenerContext } from "./AudioListenerContext";
  * - El AudioContext nace suspendido hasta que hay un gesto del visitante: se reanuda con
  *   el primer click / tecla.
  * - Se suspende cuando la pestana no esta visible (no gasta CPU ni suena de fondo).
- * - El volumen maestro sigue el boton de sonido (soundOn).
+ * - El volumen maestro sigue el silencio global (audio/soundManager).
  */
 const AudioProvider = ({ children }) => {
   const { camera } = useThree();
-  const { soundOn } = usePortfolio();
+  const muted = useSoundMuted();
 
   const listener = useMemo(() => new AudioListener(), []);
 
@@ -29,8 +29,8 @@ const AudioProvider = ({ children }) => {
   }, [camera, listener]);
 
   useEffect(() => {
-    listener.setMasterVolume(soundOn ? 1 : 0);
-  }, [listener, soundOn]);
+    listener.setMasterVolume(muted ? 0 : 1);
+  }, [listener, muted]);
 
   useEffect(() => {
     const context = listener.context;

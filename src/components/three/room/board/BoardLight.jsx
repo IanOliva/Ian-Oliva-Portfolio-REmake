@@ -10,14 +10,19 @@ const BoardLight = () => {
   const { settings } = useQuality();
 
   useEffect(() => {
-    if (!lightRef.current || !targetRef.current) return;
+    // Se copian los valores de las refs: al ejecutarse la limpieza, `.current` podria haber
+    // cambiado (react-hooks/exhaustive-deps).
+    const light = lightRef.current;
+    const target = targetRef.current;
 
-    lightRef.current.target = targetRef.current;
+    if (!light || !target) return;
 
-    scene.add(targetRef.current);
+    light.target = target;
+
+    scene.add(target);
 
     return () => {
-      scene.remove(targetRef.current);
+      scene.remove(target);
     };
   }, [scene]);
 

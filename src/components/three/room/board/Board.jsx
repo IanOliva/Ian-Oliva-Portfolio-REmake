@@ -1,11 +1,12 @@
 import InteractiveObject from "../../interactables/InteractableObject";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useTexture } from "@react-three/drei";
 
 import BoardModel from "./BoardModel";
 import BoardLine from "./BoardLine";
 import BoardPin from "./BoardPin";
 import BoardEvidence from "./BoardEvidence";
+import { getInspection } from "@/data/inspection";
 import {
   BOARD_ITEMS,
   getItemSize,
@@ -18,6 +19,7 @@ import argentinaMap from "@/assets/textures/arg_map.webp";
 import cudiPolaroid from "@/assets/textures/board/cudi_polaroid.webp";
 import utnPolaroid from "@/assets/textures/board/utn_polaroid.webp";
 import jalaPolaroid from "@/assets/textures/board/jala_polaroid.webp";
+import dossierImage from "@/assets/textures/board/dossier.webp";
 
 // Nombre de imagen (el de data/boardLayout.js) -> archivo.
 const IMAGES = {
@@ -26,7 +28,13 @@ const IMAGES = {
   cudi: cudiPolaroid,
   utn: utnPolaroid,
   jala: jalaPolaroid,
+  dossier: dossierImage,
 };
+
+// id de cada foto -> frase del personaje al examinarla (data/inspection.js).
+const NARRATIONS = Object.fromEntries(
+  getInspection("about").items.map(({ id, narration }) => [id, narration]),
+);
 
 // Hilos y chinches resueltos una sola vez al cargar el modulo: sus props quedan estables.
 const STRINGS = resolveStrings();
@@ -35,7 +43,17 @@ const PINS = resolvePins();
 Object.values(IMAGES).forEach((url) => useTexture.preload(url));
 
 const Board = () => {
-  const { navigateToObject } = usePortfolio();
+  const {
+    navigateToObject,
+    openSection,
+    inspectedObject,
+    inspectFocus,
+    inspect,
+    releaseInspect,
+  } = usePortfolio();
+
+  // Con la camara enfrente (sin modal), cada foto se puede examinar.
+  const isInspecting = inspectedObject === "about";
 
   return (
     <InteractiveObject
@@ -55,6 +73,12 @@ const Board = () => {
           position={[item.at[0], item.at[1], item.z]}
           rotation={[0, 0, item.tilt]}
           size={getItemSize(item)}
+          highlighted={isInspecting && inspectFocus === item.id}
+          onInspect={
+            isInspecting ? () => inspect(item.id, NARRATIONS[item.id]) : undefined
+          }
+          onSelect={item.opens ? () => openSection(item.opens) : undefined}
+          onRelease={() => releaseInspect(item.id)}
         />
       ))}
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 
 const HOVER_EMISSIVE_COLOR = "#555454";
 const HOVER_BASE_INTENSITY = 0.08;
@@ -19,7 +19,11 @@ const InteractiveObject = ({
   onInteract,
   hitbox = [1, 1, 1],
 }) => {
-  const { hoveredObject, setHoveredObject } = usePortfolio();
+  const { hoveredObject, setHoveredObject, inspectedObject } = usePortfolio();
+
+  // Mientras se inspecciona un objeto, ninguno reacciona al cursor: el hitbox de este
+  // objeto taparia a los elementos que se estan examinando (y el aviso "[Clic] ..." mentiria).
+  const isInert = Boolean(inspectedObject);
 
   const isHovered = hoveredObject?.id === id;
 
@@ -103,28 +107,28 @@ const InteractiveObject = ({
     if (settled) materialsRef.current = [];
   });
 
+  const handlers = isInert
+    ? {}
+    : {
+        onPointerOver: handlePointerOver,
+        onPointerOut: handlePointerOut,
+        onClick: handleClick,
+      };
+
   return (
     <group position={position} rotation={rotation}>
       {/* Modelo visual */}
-      <group
-        ref={visualRef}
-        onPointerOver={handlePointerOver}
-        onPointerOut={handlePointerOut}
-        onClick={handleClick}
-      >
+      <group ref={visualRef} {...handlers}>
         {children}
       </group>
 
-      {/* Hitbox invisible */}
-      <mesh
-        visible={false}
-        onPointerOver={handlePointerOver}
-        onPointerOut={handlePointerOut}
-        onClick={handleClick}
-      >
-        <boxGeometry args={hitbox} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
+      {/* Hitbox invisible (no existe mientras se inspecciona) */}
+      {!isInert && (
+        <mesh visible={false} {...handlers}>
+          <boxGeometry args={hitbox} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
+      )}
     </group>
   );
 };

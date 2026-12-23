@@ -1,8 +1,9 @@
 export default {
   language: { label: "Language" },
   quality: { label: "Quality", high: "High", low: "Low" },
-  flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off" },
-  sound: { label: "Sound", toggle: "Turn the ambient sound on or off" },
+  settings: { label: "Settings", language: "Language", graphics: "Graphics", flashlight: "Flashlight", sound: "Sound" },
+  flashlight: { label: "Flashlight", toggle: "Turn the flashlight on or off", on: "On", off: "Off" },
+  sound: { label: "Sound", toggle: "Turn the ambient sound on or off", on: "On", off: "Muted" },
    intro: {
     title: "WELCOME",
     subtitle: "A presentation with a survival horror aesthetic.",
@@ -17,8 +18,6 @@ export default {
     about: "About me",
     projects: "Projects",
     contact: "Contact",
-    ending: "Open the door",
-    endingLocked: "Examine the door",
   },
 
   objects: {
@@ -26,7 +25,8 @@ export default {
     about: "Read about me",
     projects: "See my projects",
     contact: "Get in touch",
-    links: "View my links",
+    ending: "Open the door",
+    endingLocked: "Examine the door",
   },
   // Título del modal. La clave es la sección activa.
   sections: {
@@ -52,6 +52,29 @@ export default {
   },
   narrator: {
     locked: "I can't go this way yet.",
+    board: {
+      arrive: "Someone put this board together. Every photo seems to hide something.",
+      ian: "That face looks familiar. Someone circled it in red ink.",
+      map: "It seems to be Argentina. The red circle lands near Buenos Aires.",
+      cudi: "A building with the letters CUDI. The photo is dated 2021.",
+      utn: "A classic façade, with trees along the sidewalk. Marked 2024.",
+      jala: "Huge letters: Jalasoft. 2026. The most recent one of them all.",
+      dossier: "A file tied to that face with red string. Click to open it.",
+    },
+  },
+  inspect: {
+    label: "Examine the board",
+    title: "EXAMINING",
+    exit: "Back",
+    open: "Click to open",
+    items: {
+      ian: "Portrait",
+      map: "Map",
+      cudi: "Polaroid 2021",
+      utn: "Polaroid 2024",
+      jala: "Polaroid 2026",
+      dossier: "File",
+    },
   },
   // Section content. Curly braces {like this} mark highlighted text.
   content: {

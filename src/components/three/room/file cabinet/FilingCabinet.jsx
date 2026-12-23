@@ -1,5 +1,5 @@
 import InteractiveObject from "../../interactables/InteractableObject";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import FileCabinetModel from "./FileCabinetModel";
 
 const FilingCabinet = () => {

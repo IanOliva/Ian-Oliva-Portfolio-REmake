@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import lampModel from "@/assets/models/ceilingLamp.glb";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio } from "@/context/usePortfolio";
 import { useQuality } from "@/context/useQuality";
 import { useShadowModel } from "../../hooks/useShadowModel";
 import { useHorrorFlicker } from "../../hooks/useHorrorFlicker";

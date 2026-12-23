@@ -1,8 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FINAL_SECTION, REQUIRED_SECTIONS } from "@/data/exploration";
 import { playObjectSound } from "@/audio/objectSounds";
-
-const PortfolioContext = createContext(null);
+import { PortfolioContext } from "./PortfolioContextObject";
+import {
+  INSPECTION_NARRATION_MS,
+  getInspection,
+  isInspectable,
+} from "@/data/inspection";
 
 const VISITED_STORAGE_KEY = "portfolio-visited-sections";
 const SESSION_START_KEY = "portfolio-session-start";
@@ -12,17 +16,6 @@ const SESSION_START_KEY = "portfolio-session-start";
 const prefersFinePointer = () =>
   typeof window !== "undefined" &&
   Boolean(window.matchMedia?.("(pointer: fine)").matches);
-
-const SOUND_STORAGE_KEY = "portfolio-sound";
-
-// El sonido ambiente arranca activo salvo que el visitante lo haya silenciado antes.
-const loadSoundPreference = () => {
-  try {
-    return localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-};
 
 // Cuánto tiempo queda en pantalla un mensaje del personaje.
 const NARRATION_MS = 3500;
@@ -59,6 +52,12 @@ export const PortfolioProvider = ({ children }) => {
 
   const [activeSection, setActiveSection] = useState(null);
 
+  // Objeto que se esta inspeccionando (la camara esta enfrente y no hay modal), o null.
+  const [inspectedObject, setInspectedObject] = useState(null);
+
+  // Elemento resaltado dentro del objeto inspeccionado (por hover, clic o foco de teclado).
+  const [inspectFocus, setInspectFocus] = useState(null);
+
   const [cameraTarget, setCameraTarget] = useState(null);
 
   const [isCameraMoving, setIsCameraMoving] = useState(false);
@@ -73,18 +72,6 @@ export const PortfolioProvider = ({ children }) => {
 
   const toggleFlashlight = () => setFlashlightOn((current) => !current);
 
-  const [soundOn, setSoundOn] = useState(loadSoundPreference);
-
-  const toggleSound = () => setSoundOn((current) => !current);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SOUND_STORAGE_KEY, soundOn ? "on" : "off");
-    } catch {
-      // Sin almacenamiento la preferencia vale solo para esta visita.
-    }
-  }, [soundOn]);
-
   const [sessionStart] = useState(loadSessionStart);
 
   const getElapsedSeconds = () =>
@@ -93,13 +80,18 @@ export const PortfolioProvider = ({ children }) => {
   useEffect(() => {
     if (!narration) return;
 
-    const timeout = setTimeout(() => setNarration(null), NARRATION_MS);
+    const timeout = setTimeout(
+      () => setNarration(null),
+      narration.duration ?? NARRATION_MS,
+    );
 
     return () => clearTimeout(timeout);
   }, [narration]);
 
   // Mensajes cortos del personaje. Cada llamada reinicia el tiempo en pantalla.
-  const say = (key) => setNarration({ key, id: Date.now() });
+  // `duration` (ms) reemplaza el tiempo por defecto para frases mas largas.
+  const say = (key, { duration } = {}) =>
+    setNarration({ key, id: Date.now(), duration });
 
   useEffect(() => {
     try {
@@ -122,8 +114,12 @@ export const PortfolioProvider = ({ children }) => {
   explorationProgress.isComplete =
     explorationProgress.count === explorationProgress.total;
 
-  // Hay un viaje en curso, una sección volviendo o algo abierto.
-  const isBusy = isCameraMoving || isReturning || Boolean(activeSection);
+  // Hay un viaje en curso, una sección volviendo, algo abierto o un objeto inspeccionado.
+  const isBusy =
+    isCameraMoving ||
+    isReturning ||
+    Boolean(activeSection) ||
+    Boolean(inspectedObject);
 
   const isSectionLocked = (section) =>
     section === FINAL_SECTION && !explorationProgress.isComplete;
@@ -135,6 +131,32 @@ export const PortfolioProvider = ({ children }) => {
 
   const closeSection = () => {
     setActiveSection(null);
+
+    // Si la ventana se abrio desde un objeto inspeccionado (el expediente del pizarron), se
+    // vuelve a esa inspeccion: la camara solo regresa al salir de ella (exitInspection).
+    if (inspectedObject) return;
+
+    setIsReturning(true);
+  };
+
+  // Resalta un elemento del objeto inspeccionado y, si se pasa, el personaje lo comenta.
+  // No repite la frase mientras ya esta en pantalla (el cursor temblando no la reinicia).
+  const inspect = (id, narrationKey) => {
+    setInspectFocus(id);
+
+    if (narrationKey && narration?.key !== narrationKey) {
+      say(narrationKey, { duration: INSPECTION_NARRATION_MS });
+    }
+  };
+
+  // Solo quita el resaltado si sigue siendo el de este elemento.
+  const releaseInspect = (id) => {
+    setInspectFocus((current) => (current === id ? null : current));
+  };
+
+  const exitInspection = () => {
+    setInspectedObject(null);
+    setInspectFocus(null);
     setIsReturning(true);
   };
 
@@ -161,9 +183,18 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const finishCameraMovement = () => {
-    if (cameraTarget?.section) {
-      setActiveSection(cameraTarget.section);
-      markVisited(cameraTarget.section);
+    const section = cameraTarget?.section;
+
+    if (section && isInspectable(section)) {
+      // No se abre ventana: la camara se queda enfrente y se puede examinar cada elemento.
+      // Llegar cuenta como visita (para abrir la puerta del final).
+      setInspectedObject(section);
+      markVisited(section);
+      setHoveredObject(null);
+      say(getInspection(section).arrival, { duration: INSPECTION_NARRATION_MS });
+    } else if (section) {
+      setActiveSection(section);
+      markVisited(section);
     }
 
     setIsCameraMoving(false);
@@ -180,6 +211,12 @@ export const PortfolioProvider = ({ children }) => {
         openSection,
         closeSection,
 
+        inspectedObject,
+        inspectFocus,
+        inspect,
+        releaseInspect,
+        exitInspection,
+
         cameraTarget,
         isCameraMoving,
         navigateToObject,
@@ -191,12 +228,10 @@ export const PortfolioProvider = ({ children }) => {
         flashlightOn,
         toggleFlashlight,
 
-        soundOn,
-        toggleSound,
-
         isBusy,
         isSectionLocked,
         narration,
+        say,
 
         visitedSections,
         explorationProgress,
@@ -206,14 +241,4 @@ export const PortfolioProvider = ({ children }) => {
       {children}
     </PortfolioContext.Provider>
   );
-};
-
-export const usePortfolio = () => {
-  const context = useContext(PortfolioContext);
-
-  if (!context) {
-    throw new Error("usePortfolio must be used inside PortfolioProvider");
-  }
-
-  return context;
 };

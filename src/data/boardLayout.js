@@ -15,6 +15,7 @@
  *   height  alto en metros
  *   aspect  ancho / alto de la IMAGEN (si se cambia el archivo, actualizarlo)
  *   tilt    giro en radianes: las fotos pegadas a mano nunca quedan derechas
+ *   opens   (opcional) seccion que se abre al hacer clic, en vez de solo comentarlo
  */
 export const BOARD_ITEMS = [
   { id: "ian", image: "ian", at: [0, 0], z: 0.05, height: 0.7, aspect: 0.75, tilt: 0 },
@@ -22,6 +23,8 @@ export const BOARD_ITEMS = [
   { id: "cudi", image: "cudi", at: [-0.4, 0.98], z: 0.02, height: 0.72, aspect: 0.86, tilt: 0.08 },
   { id: "utn", image: "utn", at: [1.2, 0.8], z: 0.02, height: 0.72, aspect: 0.9, tilt: -0.06 },
   { id: "jala", image: "jala", at: [1.45, -0.6], z: 0.02, height: 0.72, aspect: 0.91, tilt: 0.07 },
+  // El expediente de "Sobre mi": colgado del retrato; al hacer clic abre esa seccion.
+  { id: "dossier", image: "dossier", at: [-1.45, -0.55], z: 0.02, height: 0.85, aspect: 0.77, tilt: -0.04, opens: "about" },
 ];
 
 /**
@@ -29,13 +32,15 @@ export const BOARD_ITEMS = [
  * left o right; por defecto top) con su propia chinche. Elegir el borde que mira hacia la
  * otra foto evita que el hilo cruce una imagen de punta a punta.
  *
- * Dos hilos pueden compartir chinche (el mapa tiene una sola en su borde derecho).
+ * Dos hilos pueden compartir chinche (el mapa tiene una sola en su borde derecho, y el
+ * retrato una en el izquierdo, de donde salen el hilo al mapa y el hilo al expediente).
  *
  * Cuenta la historia en orden: Ian -> el mapa (donde empezo todo) -> CUDI 2021 -> UTN 2024
  * -> Jalasoft 2026, y de ahi vuelve a Ian. `sag` (opcional) regula cuanto cuelga el hilo.
  */
 export const BOARD_STRINGS = [
   { from: "ian", fromAnchor: "left", to: "map", toAnchor: "right" },
+  { from: "ian", fromAnchor: "left", to: "dossier", toAnchor: "right", sag: 0.08 },
   { from: "map", fromAnchor: "right", to: "cudi", toAnchor: "left" },
   { from: "cudi", fromAnchor: "right", to: "utn", toAnchor: "left", sag: 0.05 },
   { from: "utn", fromAnchor: "bottom", to: "jala", toAnchor: "top", sag: 0.04 },
