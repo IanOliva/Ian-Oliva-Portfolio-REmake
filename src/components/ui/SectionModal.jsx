@@ -9,6 +9,9 @@ import ContactSection from "@/components/sections/ContactSection";
 import { useDialog } from "@/hooks/useDialog";
 import { FINAL_SECTION } from "@/data/exploration";
 
+// El modal es solo un contenedor transparente: cada seccion trae su propio aspecto
+// (por ejemplo, Proyectos es una carpeta de hojas en 3D). Aca solo queda el boton
+// de cerrar, discreto, y el fondo oscuro que se puede clicar para salir.
 const SectionModal = () => {
   const { activeSection, closeSection } = usePortfolio();
   const { t } = useLanguage();
@@ -29,7 +32,7 @@ const SectionModal = () => {
     return null;
   }
 
-  // Cierra solo si el clic empezó en el fondo oscuro, no dentro del modal.
+  // Cierra solo si el clic empezo en el fondo, no dentro del contenido.
   const handleBackdropMouseDown = (event) => {
     if (event.target === event.currentTarget) {
       closeSection();
@@ -54,49 +57,31 @@ const SectionModal = () => {
   };
 
   return (
-    <div
-      onMouseDown={handleBackdropMouseDown}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6 text-neutral-200 backdrop-blur-sm"
-    >
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/85 text-neutral-200 backdrop-blur-sm">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[85vh] w-full max-w-6xl flex-col overflow-hidden border border-red-900/60 bg-[#080808] shadow-[0_0_60px_rgba(120,0,0,0.25)]"
+        onMouseDown={handleBackdropMouseDown}
+        className="relative flex min-h-full items-center justify-center p-4 pt-16 pb-16 md:p-8 md:pt-16"
       >
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-red-950/70 bg-black px-6 py-4">
-          <div className="text-left">
-            {/* Adorno de ambientación, los lectores de pantalla lo saltean. */}
-            <p
-              aria-hidden="true"
-              className="font-mono text-xs tracking-[0.35em] text-red-500"
-            >
-              PERSONAL ARCHIVE // IO-01
-            </p>
+        {/* Titulo solo para lectores de pantalla: cada seccion muestra el suyo */}
+        <h2 id={titleId} className="sr-only">
+          {t(`sections.${activeSection}`)}
+        </h2>
 
-            <h2
-              id={titleId}
-              className="mt-1 font-mono text-sm tracking-[0.25em] text-white"
-            >
-              {t(`sections.${activeSection}`)}
-            </h2>
-          </div>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={closeSection}
+          aria-keyshortcuts="Escape"
+          className="cursor-target fixed top-4 right-4 z-20 border border-stone-700/80 bg-black/70 px-3 py-2 font-mono text-xs tracking-wider text-stone-300 uppercase backdrop-blur-sm transition hover:border-red-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        >
+          {t("modal.close")} (Esc)
+        </button>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={closeSection}
-            aria-keyshortcuts="Escape"
-            className="cursor-target border border-red-900/60 px-3 py-2 font-mono text-xs text-red-500 transition hover:bg-red-950/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-          >
-            {t("modal.close")} (Esc)
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="overflow-y-auto">{renderContent()}</div>
+        {renderContent()}
       </div>
     </div>
   );
