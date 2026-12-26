@@ -12,6 +12,7 @@ export default {
     continue: "CONTINUAR",
     entering: "ACCEDIENDO...",
   },
+  projectFiles: { label: "Expedientes de proyectos", role: "Rol", tech: "Tecnologías", open: "Abrir proyecto", noLink: "Sin enlace público", noPhoto: "FOTO EXTRAVIADA" },
   nav: {
     label: "Secciones",
     hero: "Inicio",

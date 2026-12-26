@@ -12,6 +12,7 @@ export default {
     continue: "CONTINUE",
     entering: "ENTERING...",
   },
+  projectFiles: { label: "Project files", role: "Role", tech: "Technologies", open: "Open project", noLink: "No public link", noPhoto: "PHOTO MISSING" },
   nav: {
     label: "Sections",
     hero: "Home",

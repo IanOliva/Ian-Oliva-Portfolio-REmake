@@ -1,7 +1,7 @@
 import { useId, useRef } from "react";
 import { usePortfolio } from "@/context/usePortfolio";
 import { useLanguage } from "@/context/useLanguage";
-import ProjectsSection from "@/components/sections/ProjectsSection";
+import ProjectFiles from "@/components/sections/ProjectFiles";
 import AboutSection from "@/components/sections/AboutSection";
 import HeroSection from "@/components/sections/HeroSection";
 import TechnicalProfile from "@/components/sections/TechnicalProfile";
@@ -39,7 +39,7 @@ const SectionModal = () => {
   const renderContent = () => {
     switch (activeSection) {
       case "projects":
-        return <ProjectsSection />;
+        return <ProjectFiles />;
       case "about":
         return <AboutSection />;
       case "hero":
